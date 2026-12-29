@@ -4,18 +4,19 @@ import Foundation
 /// Transcripts reach hundreds of megabytes, so only the tail is read, then only what was appended.
 final class Transcript {
     struct Step { var text: String; var status: String }
+    enum Question { case text(String), answer, planReview }
     struct Outcome { var recap: String?; var ask: String?; var blocked: Bool; var at: Date }
 
     private(set) var steps: [Step] = []
     private(set) var outcome: Outcome?
-    private var questions: [(id: String, text: String)] = []
+    private var questions: [(id: String, question: Question)] = []
     private var sawOrphanUpdate = false
 
     private let url: URL
     private var offset: UInt64 = 0
     private var rest = Data()
 
-    var openQuestion: String? { questions.last?.text }
+    var openQuestion: Question? { questions.last?.question }
 
     init(url: URL) { self.url = url }
 
@@ -82,9 +83,9 @@ final class Transcript {
             steps = Self.steps(input["todos"])
         } else if name == "AskUserQuestion" {
             let first = (input["questions"] as? [[String: Any]])?.first?["question"] as? String
-            questions.append((id, first ?? "ответьте на вопрос"))
+            questions.append((id, first.map(Question.text) ?? .answer))
         } else if name == "ExitPlanMode" {
-            questions.append((id, "проверьте план"))
+            questions.append((id, .planReview))
         }
     }
 

@@ -9,23 +9,23 @@ struct SettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             if let failure = monitor.failure {
-                Text("Не удалось передать данные виджету: \(failure)").foregroundStyle(.red)
+                Text("The widget did not get its data: \(failure)").foregroundStyle(.red)
             } else {
-                Text("Виджет получает данные: \(Format.chats(monitor.chats.count))").font(.headline)
+                Text("The widget is getting data: \(Format.chats(monitor.chats.count))").font(.headline)
             }
             VStack(alignment: .leading, spacing: 6) {
-                Text("1. Откройте Центр уведомлений: свайп двумя пальцами от правого края трекпада.")
-                Text("2. Внизу нажмите «Изменить виджеты».")
-                Text("3. Найдите «Чаты Claude» и перетащите нужный размер под уведомления.")
+                Text("1. Open Notification Center: swipe left with two fingers from the right edge of the trackpad.")
+                Text("2. At the bottom, click “Edit Widgets”.")
+                Text("3. Find “Claude Chats” and drag the size you want under your notifications.")
             }
             .fixedSize(horizontal: false, vertical: true)
-            Toggle("Запускать при входе в систему", isOn: $atLogin)
+            Toggle("Open at login", isOn: $atLogin)
                 .onChange(of: atLogin) { _, on in setLogin(on) }
             if let loginError { Text(loginError).foregroundStyle(.red) }
             HStack {
-                Text("Окно можно закрыть: приложение продолжит работать в фоне.").foregroundStyle(.secondary)
+                Text("You can close this window: the app keeps running in the background.").foregroundStyle(.secondary)
                 Spacer()
-                Button("Завершить") { NSApplication.shared.terminate(nil) }
+                Button("Quit") { NSApplication.shared.terminate(nil) }
             }
         }
         .padding(20)

@@ -47,15 +47,19 @@ final class Collector {
         transcript?.refresh()
 
         let title = Self.oneLine(session.name ?? record?.title)
-            ?? session.cwd.map { URL(fileURLWithPath: $0).lastPathComponent } ?? "Без названия"
+            ?? session.cwd.map { URL(fileURLWithPath: $0).lastPathComponent } ?? ""
         let changed = Self.date(session.statusUpdatedAt ?? session.startedAt) ?? now
         var chat = Chat(id: session.sessionId, title: title, state: .free, since: changed,
                         appSession: session.hostSessionId.flatMap { $0.hasPrefix("local_") ? $0 : nil })
 
         if session.status == "waiting" || transcript?.openQuestion != nil {
             chat.state = .waiting
-            let permission = session.waitingFor?.localizedCaseInsensitiveContains("permission") == true
-            chat.detail = Self.oneLine(transcript?.openQuestion) ?? (permission ? "нужно разрешение" : nil)
+            switch transcript?.openQuestion {
+            case .text(let question): chat.detail = Self.oneLine(question)
+            case .planReview: chat.need = .planReview
+            case .answer: chat.need = .answer
+            case nil: chat.need = session.waitingFor?.localizedCaseInsensitiveContains("permission") == true ? .permission : .answer
+            }
         } else if session.status == "busy" {
             chat.state = .working
             chat.since = Self.date(session.promptedAt) ?? changed

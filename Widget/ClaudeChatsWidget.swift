@@ -22,6 +22,7 @@ struct ChatsProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<ChatsEntry>) -> Void) {
         let now = Date.now
         let snapshot = SnapshotFile.read()
+        if NSFont(name: Frames.spark.rawValue, size: 12) == nil { log.error("animation fonts are not registered") }
         log.notice("timeline: \(snapshot?.chats.count ?? -1) chats, data age \(snapshot.map { now.timeIntervalSince($0.generatedAt) } ?? -1, format: .fixed(precision: 1))s")
         // One entry a minute keeps the elapsed times moving without a reload.
         let entries = (0..<30).map { ChatsEntry(date: now.addingTimeInterval(Double($0) * 60), loadedAt: now, snapshot: snapshot) }
@@ -44,8 +45,8 @@ struct ChatsWidgetView: View {
 struct ClaudeChatsWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "ClaudeChats", provider: ChatsProvider()) { ChatsWidgetView(entry: $0) }
-            .configurationDisplayName("Чаты Claude")
-            .description("Статусы и этапы открытых чатов Claude Code.")
+            .configurationDisplayName("Claude Chats")
+            .description("Statuses and steps of your open Claude Code chats.")
             .supportedFamilies([.systemLarge, .systemMedium])
             .contentMarginsDisabled()
     }

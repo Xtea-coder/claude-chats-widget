@@ -44,7 +44,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func showWindow() {
         if window == nil {
             let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(monitor: monitor)))
-            window.title = "Чаты Claude"
+            window.title = String(localized: "Claude Chats")
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
             window.center()

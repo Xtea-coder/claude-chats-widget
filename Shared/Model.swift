@@ -13,12 +13,18 @@ enum ChatState: String, Codable {
     }
 }
 
+/// What a waiting chat needs when there is no question text to show. The widget puts it into words in its own language.
+enum ChatNeed: String, Codable {
+    case answer, permission, planReview
+}
+
 struct Chat: Codable, Hashable, Identifiable {
     var id: String
     var title: String
     var state: ChatState
     /// Current step, the question for the user, or the outcome of the last turn.
     var detail: String?
+    var need: ChatNeed?
     /// 1-based number of the current step, and how many there are.
     var step: Int?
     var total: Int?
@@ -63,22 +69,23 @@ enum Format {
     static func elapsed(since: Date, now: Date) -> String {
         let minutes = max(0, Int(now.timeIntervalSince(since) / 60))
         switch minutes {
-        case 0: return "сейчас"
-        case ..<60: return "\(minutes)м"
-        case ..<1440: return "\(minutes / 60)ч"
-        default: return "\(minutes / 1440)д"
+        case 0: return String(localized: "now")
+        case ..<60: return String(localized: "\(minutes)m")
+        case ..<1440: return String(localized: "\(minutes / 60)h")
+        default: return String(localized: "\(minutes / 1440)d")
         }
     }
 
-    static func plural(_ n: Int, _ one: String, _ few: String, _ many: String) -> String {
-        let tens = n % 100, units = n % 10
-        if (11...14).contains(tens) { return many }
-        if units == 1 { return one }
-        return (2...4).contains(units) ? few : many
-    }
+    static func chats(_ n: Int) -> String { String(localized: "\(n) chats") }
+    static func moreIdle(_ n: Int) -> String { String(localized: "\(n) more idle") }
+    static func moreChats(_ n: Int) -> String { String(localized: "\(n) more chats") }
 
-    static func free(_ n: Int) -> String { "\(n) \(plural(n, "свободен", "свободны", "свободны"))" }
-    static func done(_ n: Int) -> String { "\(n) \(plural(n, "готов", "готовы", "готовы"))" }
-    static func waiting(_ n: Int) -> String { "\(n) \(plural(n, "ждёт", "ждут", "ждут"))" }
-    static func chats(_ n: Int) -> String { "\(n) \(plural(n, "чат", "чата", "чатов"))" }
+    static func count(_ n: Int, _ state: ChatState) -> String {
+        switch state {
+        case .waiting: String(localized: "\(n) waiting")
+        case .working: String(localized: "\(n) working")
+        case .done: String(localized: "\(n) done")
+        case .free: String(localized: "\(n) idle")
+        }
+    }
 }
