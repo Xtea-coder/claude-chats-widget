@@ -1,6 +1,5 @@
 import AppKit
-import Carbon.HIToolbox
-import os
+import Combine
 import SwiftUI
 
 @main
@@ -16,7 +15,8 @@ enum Main {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let monitor = Monitor()
     private lazy var panel = PanelController(monitor: monitor)
-    private var hotKey: HotKey?
+    private lazy var shortcut = ShortcutSetting { [weak self] in self?.panel.toggle() }
+    private var naming: AnyCancellable?
     private var statusItem: NSStatusItem?
     private var window: NSWindow?
     private var quiet = CommandLine.arguments.contains("--background")
@@ -26,9 +26,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem { quiet = true }
         monitor.start()
         addStatusItem()
-        hotKey = HotKey(key: kVK_ANSI_C, modifiers: controlKey | optionKey) { [weak self] in self?.panel.toggle() }
-        if hotKey == nil {
-            Logger(subsystem: "io.github.xtea-coder.claudechats", category: "panel").error("the shortcut is taken")
+        naming = shortcut.$current.sink { [weak self] shortcut in
+            self?.statusItem?.button?.toolTip = shortcut.map { String(localized: "Claude Code chats (\($0.name))") } ?? String(localized: "Claude Code chats")
         }
         // A tap on the widget can launch the app; its URL arrives around now, and then no window is wanted.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [self] in
@@ -56,7 +55,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         icon.isTemplate = true
         item.button?.image = icon
-        item.button?.toolTip = String(localized: "Claude Code chats (⌃⌥C)")
         item.button?.setAccessibilityLabel(String(localized: "Claude Chats"))
         item.button?.target = self
         item.button?.action = #selector(statusItemClicked)
@@ -81,7 +79,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func showWindow() {
         if window == nil {
-            let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(monitor: monitor)))
+            let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(monitor: monitor, shortcut: shortcut)))
             window.title = String(localized: "Claude Chats")
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false

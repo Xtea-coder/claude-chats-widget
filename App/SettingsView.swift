@@ -3,6 +3,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @ObservedObject var monitor: Monitor
+    @ObservedObject var shortcut: ShortcutSetting
     @State private var atLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
 
@@ -19,7 +20,7 @@ struct SettingsView: View {
                 Text("3. Find “Claude Chats” and drag the size you want under your notifications.")
             }
             .fixedSize(horizontal: false, vertical: true)
-            Text("Quick panel: press ⌃⌥C or click the spark in the menu bar.")
+            shortcutRow
             Toggle("Open at login", isOn: $atLogin)
                 .onChange(of: atLogin) { _, on in setLogin(on) }
             if let loginError { Text(loginError).foregroundStyle(.red) }
@@ -31,6 +32,37 @@ struct SettingsView: View {
         }
         .padding(20)
         .frame(width: 440)
+    }
+
+    private var shortcutRow: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Text("Quick panel:")
+                Button { shortcut.recording ? shortcut.cancelRecording() : shortcut.startRecording() } label: {
+                    Text(shortcutLabel).foregroundStyle(shortcut.recording ? Color.accentColor : .primary).frame(minWidth: 130)
+                }
+                .accessibilityLabel(Text("Quick panel:"))
+                .accessibilityValue(shortcutLabel)
+                if !shortcut.recording, shortcut.current != .standard {
+                    Button("Reset to \(Shortcut.standard.name)") { shortcut.choose(.standard) }.buttonStyle(.link)
+                }
+            }
+            Group {
+                if let problem = shortcut.problem {
+                    Text(problem).foregroundStyle(.red)
+                } else if shortcut.recording {
+                    Text("Esc cancels, ⌫ removes the shortcut.").foregroundStyle(.secondary)
+                } else {
+                    Text("Clicking the spark in the menu bar opens the panel too.").foregroundStyle(.secondary)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var shortcutLabel: String {
+        if shortcut.recording { return shortcut.held.isEmpty ? String(localized: "Press the keys…") : shortcut.held + "…" }
+        return shortcut.current?.name ?? String(localized: "None")
     }
 
     private func setLogin(_ on: Bool) {

@@ -425,19 +425,53 @@
         }
       }
     },
-    "Claude Code chats (⌃⌥C)" : {
+    "Claude Code chats" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claude Code chats (⌃⌥C)"
+            "value" : "Claude Code chats"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чаты Claude Code (⌃⌥C)"
+            "value" : "Чаты Claude Code"
+          }
+        }
+      }
+    },
+    "Claude Code chats (%@)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code chats (%@)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чаты Claude Code (%@)"
+          }
+        }
+      }
+    },
+    "Clicking the spark in the menu bar opens the panel too." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clicking the spark in the menu bar opens the panel too."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Панель открывает и нажатие на звёздочку в строке меню."
           }
         }
       }
@@ -455,6 +489,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Готово, PR открыт"
+          }
+        }
+      }
+    },
+    "Esc cancels, ⌫ removes the shortcut." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esc cancels, ⌫ removes the shortcut."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esc — отмена, ⌫ — убрать сочетание."
           }
         }
       }
@@ -527,6 +578,23 @@
         }
       }
     },
+    "None" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет"
+          }
+        }
+      }
+    },
     "Open at login" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -561,19 +629,36 @@
         }
       }
     },
-    "Quick panel: press ⌃⌥C or click the spark in the menu bar." : {
+    "Press the keys…" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quick panel: press ⌃⌥C or click the spark in the menu bar."
+            "value" : "Press the keys…"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Быстрая панель: нажмите ⌃⌥C или звёздочку в строке меню."
+            "value" : "Нажмите клавиши…"
+          }
+        }
+      }
+    },
+    "Quick panel:" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick panel:"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрая панель:"
           }
         }
       }
@@ -629,6 +714,23 @@
         }
       }
     },
+    "Reset to %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset to %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вернуть %@"
+          }
+        }
+      }
+    },
     "Running the tests" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -676,6 +778,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вход по коду из SMS"
+          }
+        }
+      }
+    },
+    "Space" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пробел"
           }
         }
       }
@@ -799,6 +918,23 @@
         }
       }
     },
+    "Use at least two of ⌃ ⌥ ⇧ ⌘, or a key from F1 to F20." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use at least two of ⌃ ⌥ ⇧ ⌘, or a key from F1 to F20."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужны хотя бы две клавиши из ⌃ ⌥ ⇧ ⌘ или одна из F1–F20."
+          }
+        }
+      }
+    },
     "Waiting: %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -897,6 +1033,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "свободен"
+          }
+        }
+      }
+    },
+    "macOS already uses %@. Choose another shortcut." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS already uses %@. Choose another shortcut."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ уже занято системой. Выберите другое сочетание."
+          }
+        }
+      }
+    },
+    "macOS did not accept %@. Choose another shortcut." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS did not accept %@. Choose another shortcut."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS не приняла %@. Выберите другое сочетание."
           }
         }
       }

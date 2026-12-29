@@ -34,6 +34,8 @@ Chats that wait for you always come first. A row with an arrow `›` can be clic
 
 Press `⌃⌥C` (Control + Option + C) or click the spark in the menu bar, and a list of all open chats slides out on the right, over your windows. The row under the mouse is highlighted, and a click opens the chat. To close the panel, press Esc, click outside it or press `⌃⌥C` again.
 
+You can change the shortcut in the settings: click it and press a new one. `⌫` removes the shortcut, `Esc` cancels. Use two or more of `⌃ ⌥ ⇧ ⌘` with any other key, or one of `F1`–`F20`.
+
 Right-click the spark for settings and quitting. The panel works without the widget: the app only has to be running.
 
 ## Install
@@ -62,7 +64,7 @@ open /Applications/ClaudeChats.app
 
 ### Uninstall
 
-In the app's window turn off “Open at login” and click “Quit”. Then delete `ClaudeChats.app` and the folder `~/Library/Application Support/ClaudeChats`.
+In the app's window turn off “Open at login” and click “Quit”. Then delete `ClaudeChats.app` and the folder `~/Library/Application Support/ClaudeChats`. The chosen shortcut is erased by `defaults delete io.github.xtea-coder.claudechats`.
 
 ## How it works
 
@@ -81,7 +83,7 @@ It writes a short summary to `~/Library/Application Support/ClaudeChats/snapshot
 ## Limitations
 
 - **Updates.** macOS decides when widgets are redrawn, so a status in the widget may lag. The panel updates every 3 seconds.
-- **Shortcut.** `⌃⌥C` cannot be changed yet. If another app uses it, open the panel with the spark in the menu bar.
+- **Shortcut.** The app refuses shortcuts that macOS itself uses, but macOS does not tell which ones other apps use. If something else opens together with the panel, choose another shortcut.
 - **Steps.** They show only when Claude keeps a task plan in the chat. Otherwise you see “Working…” and the time.
 - **File format.** These are Claude Code's internal files and their format is not documented. An update of Claude Code may break the widget. Checked with version 2.1.358.
 - **Cloud chats** are not shown, only chats on this Mac.
