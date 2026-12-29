@@ -13,7 +13,9 @@ final class Monitor: ObservableObject, @unchecked Sendable {
     private var timer: DispatchSourceTimer?
     private var activity: NSObjectProtocol?
     private var last: [Chat]?
-    private var writtenAt = Date.distantPast
+    private var lastFailure: String?
+    /// Not a wall clock: that one can be set back.
+    private var writtenAt: ContinuousClock.Instant?
 
     func start() {
         // Without this macOS naps a windowless app and the statuses lag by minutes.
@@ -29,17 +31,21 @@ final class Monitor: ObservableObject, @unchecked Sendable {
     private func tick() {
         let chats = collector.collect()
         let changed = chats != last
-        guard changed || Date.now.timeIntervalSince(writtenAt) >= 60 else { return }
+        guard changed || writtenAt.map({ $0.duration(to: .now) >= .seconds(60) }) ?? true else { return }
+        last = chats
         var failure: String?
         do {
             try SnapshotFile.write(Snapshot(generatedAt: .now, chats: chats))
             writtenAt = .now
-            last = chats
         } catch {
+            writtenAt = nil // Tries again on the next pass.
             failure = error.localizedDescription
-            log.error("snapshot not written: \(error.localizedDescription, privacy: .public)")
+            if failure != lastFailure { log.error("snapshot not written: \(error.localizedDescription, privacy: .public)") }
         }
-        if changed, failure == nil {
+        let news = changed || failure != lastFailure
+        lastFailure = failure
+        guard news else { return }
+        if failure == nil {
             WidgetCenter.shared.reloadTimelines(ofKind: "ClaudeChats")
             log.notice("reload requested")
         }

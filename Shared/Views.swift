@@ -105,14 +105,24 @@ struct Elapsed: View {
 
 // MARK: - Parts
 
+/// Stands in for the green dot when the system is asked not to rely on color.
+struct Checkmark: View {
+    let color: Color
+    var body: some View {
+        Image(systemName: "checkmark").font(.system(size: 8, weight: .bold)).foregroundStyle(color).frame(width: 7, height: 7)
+    }
+}
+
 private struct Dot: View {
     let chat: Chat
     let palette: Palette
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var withoutColor
     var body: some View {
         Group {
             switch chat.state {
             case .waiting: Motion(frames: .pulse, size: 12, color: palette.waiting, since: chat.since)
             case .free: Circle().strokeBorder(palette.muted, lineWidth: 1)
+            case .done where withoutColor: Checkmark(color: palette.color(.done))
             case .working, .done: Circle().fill(palette.color(chat.state))
             }
         }
@@ -299,6 +309,7 @@ private struct TreeView: View {
             }
         }
         .accessibilityElement(children: .combine)
+        .accessibilityValue(chat.unspokenState)
     }
 
     @ViewBuilder private func footer(_ hidden: ArraySlice<Chat>) -> some View {
@@ -343,6 +354,8 @@ private struct MediumView: View {
                     }
                 }
             }
+            .accessibilityElement(children: .combine)
+            .accessibilityValue(focus.unspokenState)
             .id(focus.id)
             .transition(.opacity)
             Spacer(minLength: 0)
@@ -409,6 +422,11 @@ extension Chat {
         case .done: detail ?? String(localized: "Reply is ready")
         case .free: String(localized: "Idle")
         }
+    }
+
+    /// For VoiceOver: the state, where only the color of the line tells it.
+    var unspokenState: Text {
+        detail != nil && (state == .working || state == .done) ? Text(state.short) : Text(verbatim: "")
     }
 
     private var needText: String {

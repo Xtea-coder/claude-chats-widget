@@ -7,6 +7,7 @@ xcodebuild -quiet -project ClaudeChats.xcodeproj -scheme ClaudeChats -configurat
   -derivedDataPath build/derived -destination 'generic/platform=macOS' build
 ditto build/derived/Build/Products/Release/ClaudeChats.app build/ClaudeChats.app
 version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' build/ClaudeChats.app/Contents/Info.plist)
+rm -rf build/derived # Иначе macOS запомнит вторую копию приложения.
 codesign --verify --deep --strict build/ClaudeChats.app
 ditto -c -k --keepParent build/ClaudeChats.app "build/ClaudeChats-$version-macos-universal.zip"
 echo "build/ClaudeChats.app"

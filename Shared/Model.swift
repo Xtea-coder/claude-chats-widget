@@ -35,6 +35,9 @@ struct Chat: Codable, Hashable, Identifiable {
     var link: URL? {
         appSession.flatMap { URL(string: "claudechats://open/\($0)") }
     }
+
+    /// The only form of session id that is ever put into a link or taken from one.
+    static func isAppSession(_ id: String) -> Bool { id.wholeMatch(of: #/local_[0-9a-f-]{36}/#) != nil }
 }
 
 struct Snapshot: Codable {
@@ -58,16 +61,20 @@ enum SnapshotFile {
         return try? JSONDecoder().decode(Snapshot.self, from: data)
     }
 
-    static func write(_ snapshot: Snapshot) throws {
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true,
-                                                attributes: [.posixPermissions: 0o700])
+    /// Titles and questions are private: like Claude Code's own files, the summary is for this user only.
+    static func write(_ snapshot: Snapshot, to directory: URL = directory) throws {
+        let files = FileManager.default, url = directory.appending(path: "snapshot.json")
+        try files.createDirectory(at: directory, withIntermediateDirectories: true)
+        try files.setAttributes([.posixPermissions: 0o700], ofItemAtPath: directory.path)
         try JSONEncoder().encode(snapshot).write(to: url, options: .atomic)
+        try files.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
     }
 }
 
 enum Format {
     static func elapsed(since: Date, now: Date) -> String {
-        let minutes = max(0, Int(now.timeIntervalSince(since) / 60))
+        // Clamped first: converting an absurd date to Int would crash.
+        let minutes = Int(min(max(0, now.timeIntervalSince(since) / 60), 1e9))
         switch minutes {
         case 0: return String(localized: "now")
         case ..<60: return String(localized: "\(minutes)m")

@@ -23,6 +23,10 @@ struct SettingsView: View {
             shortcutRow
             Toggle("Open at login", isOn: $atLogin)
                 .onChange(of: atLogin) { _, on in setLogin(on) }
+                // It can also be switched in System Settings.
+                .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+                    atLogin = SMAppService.mainApp.status == .enabled
+                }
             if let loginError { Text(loginError).foregroundStyle(.red) }
             HStack {
                 Text("You can close this window: the app keeps running in the background.").foregroundStyle(.secondary)

@@ -2,13 +2,17 @@ import Foundation
 
 /// Reads the chats Claude Code has open on this Mac. Read-only, and nothing leaves the machine.
 final class Collector {
-    private let home = FileManager.default.homeDirectoryForCurrentUser
+    private let home: URL
+    private var known: [String: Session] = [:]
     private var transcripts: [String: Transcript] = [:]
     private var records: [String: (modified: Date, record: AppRecord)] = [:]
     private var recordPaths: [String: URL] = [:]
 
+    init(home: URL = FileManager.default.homeDirectoryForCurrentUser) { self.home = home }
+
     private struct Session: Decodable {
         var pid: Int32
+        var procStart: String?
         var sessionId: String
         var cwd: String?
         var name: String?
@@ -25,36 +29,72 @@ final class Collector {
         var isArchived: Bool?
         var lastTurnEdgeAt: Double?
         var lastFocusedAt: Double?
+        var lastTurnStopped: Bool?
+        var lastTurnCutShort: Bool?
     }
 
     func collect(now: Date = .now) -> [Chat] {
         let folder = home.appending(path: ".claude/sessions")
         let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
-        let sessions = files.filter { $0.pathExtension == "json" }
-            .compactMap { try? JSONDecoder().decode(Session.self, from: Data(contentsOf: $0)) }
-            .filter { kill($0.pid, 0) == 0 || errno == EPERM }
-        let live = Set(sessions.map(\.sessionId))
-        transcripts = transcripts.filter { live.contains($0.key) }
-        return sessions.compactMap { chat($0, now: now) }.sorted {
+        var read: [String: Session] = [:]
+        for file in files where file.pathExtension == "json" {
+            // A file caught half-written keeps what it said a moment ago.
+            read[file.lastPathComponent] = (try? JSONDecoder().decode(Session.self, from: Data(contentsOf: file))) ?? known[file.lastPathComponent]
+        }
+        known = read
+        // One chat can be open in two terminals; the one that changed last speaks for it.
+        var live: [String: (session: Session, started: Date)] = [:]
+        for session in read.values where Self.isFileName(session.sessionId) {
+            guard let started = Self.processStart(session) else { continue }
+            if let other = live[session.sessionId]?.session, other.statusUpdatedAt ?? 0 >= session.statusUpdatedAt ?? 0 { continue }
+            live[session.sessionId] = (session, started)
+        }
+        transcripts = transcripts.filter { live[$0.key] != nil }
+        return live.values.compactMap { chat($0.session, started: $0.started, now: now) }.sorted {
             ($0.state.order, -$0.since.timeIntervalSince1970, $0.id) < ($1.state.order, -$1.since.timeIntervalSince1970, $1.id)
         }
     }
 
-    private func chat(_ session: Session, now: Date) -> Chat? {
-        let record = session.hostSessionId.flatMap(appRecord)
+    /// When the chat's process started. Nil if it is gone, or if its number now belongs to another program.
+    private static func processStart(_ session: Session) -> Date? {
+        var info = kinfo_proc(), size = MemoryLayout<kinfo_proc>.stride, query = [CTL_KERN, KERN_PROC, KERN_PROC_PID, session.pid]
+        guard session.pid > 0, sysctl(&query, 4, &info, &size, nil, 0) == 0, size > 0,
+              info.kp_eproc.e_ucred.cr_uid == getuid() else { return nil }
+        let start = Date(timeIntervalSince1970: Double(info.kp_proc.p_un.__p_starttime.tv_sec))
+        if let text = session.procStart?.split(separator: " ").joined(separator: " "), let recorded = startFormat.date(from: text) {
+            // Seen in UTC so far. In case some version writes local time, a difference of a whole time zone is no difference.
+            let gap = abs(recorded.timeIntervalSince(start)), odd = gap.truncatingRemainder(dividingBy: 900)
+            if gap > 14 * 3600 + 2 || min(odd, 900 - odd) > 2 { return nil }
+        }
+        return start
+    }
+
+    private static let startFormat: DateFormatter = {
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "en_US_POSIX")
+        format.timeZone = .gmt
+        format.dateFormat = "EEE MMM d HH:mm:ss yyyy"
+        return format
+    }()
+
+    private func chat(_ session: Session, started: Date, now: Date) -> Chat? {
+        let appSession = session.hostSessionId.flatMap { Chat.isAppSession($0) ? $0 : nil }
+        let record = appSession.flatMap(appRecord)
         if record?.isArchived == true { return nil }
         let transcript = transcript(session)
         transcript?.refresh()
 
         let title = Self.oneLine(session.name ?? record?.title)
             ?? session.cwd.map { URL(fileURLWithPath: $0).lastPathComponent } ?? ""
-        let changed = Self.date(session.statusUpdatedAt ?? session.startedAt) ?? now
+        let changed = Self.date(session.statusUpdatedAt) ?? Self.date(session.startedAt) ?? started
+        let prompted = Self.date(session.promptedAt)
+        let question = transcript?.openQuestion(after: prompted)
         var chat = Chat(id: session.sessionId, title: title, state: .free, since: changed,
-                        appSession: session.hostSessionId.flatMap { $0.hasPrefix("local_") ? $0 : nil })
+                        appSession: appSession)
 
-        if session.status == "waiting" || transcript?.openQuestion != nil {
+        if session.status == "waiting" || question != nil {
             chat.state = .waiting
-            switch transcript?.openQuestion {
+            switch question {
             case .text(let question): chat.detail = Self.oneLine(question)
             case .planReview: chat.need = .planReview
             case .answer: chat.need = .answer
@@ -62,23 +102,25 @@ final class Collector {
             }
         } else if session.status == "busy" {
             chat.state = .working
-            chat.since = Self.date(session.promptedAt) ?? changed
-            if let steps = transcript?.steps, !steps.isEmpty {
+            chat.since = prompted ?? changed
+            // A plan finished before the last message belongs to the previous task.
+            if let transcript, case let steps = transcript.steps, !steps.isEmpty,
+               transcript.stepsAt >= prompted ?? .distantPast || steps.contains(where: { $0.status != "completed" }) {
                 let current = steps.firstIndex { $0.status == "in_progress" }
                     ?? steps.firstIndex { $0.status != "completed" } ?? steps.count - 1
                 chat.detail = Self.oneLine(steps[current].text)
                 chat.step = min(steps.count(where: { $0.status == "completed" }) + 1, steps.count)
                 chat.total = steps.count
             }
-        } else {
-            let prompted = Self.date(session.promptedAt) ?? .distantPast
-            let outcome = transcript?.outcome.flatMap { $0.at >= prompted ? $0 : nil }
+        } else if prompted != nil || record?.lastTurnEdgeAt != nil { // Otherwise nothing has been asked here yet.
+            let outcome = transcript?.outcome.flatMap { $0.at >= prompted ?? .distantPast ? $0 : nil }
+            let interrupted = record?.lastTurnStopped == true || record?.lastTurnCutShort == true
             let finished = Self.date(record?.lastTurnEdgeAt) ?? changed
             let unread = finished > (Self.date(record?.lastFocusedAt) ?? .distantFuture)
             if let outcome, outcome.blocked, let ask = Self.oneLine(outcome.ask) {
                 chat.state = .waiting
                 chat.detail = ask
-            } else if unread || now.timeIntervalSince(finished) < 3600 {
+            } else if !interrupted, unread || now.timeIntervalSince(finished) < 3600 {
                 chat.state = .done
                 chat.detail = Self.firstSentence(outcome?.recap)
             }
@@ -121,8 +163,12 @@ final class Collector {
         return nil
     }
 
+    /// Ids become parts of paths, so nothing like "../" may get through.
+    private static func isFileName(_ id: String) -> Bool { id.wholeMatch(of: #/[A-Za-z0-9_-]{1,100}/#) != nil }
+
+    /// Nil for anything outside 1970–2100: such a number is damage, not a date.
     private static func date(_ milliseconds: Double?) -> Date? {
-        milliseconds.map { Date(timeIntervalSince1970: $0 / 1000) }
+        milliseconds.flatMap { (0...4_102_444_800_000).contains($0) ? Date(timeIntervalSince1970: $0 / 1000) : nil }
     }
 
     private static func oneLine(_ text: String?) -> String? {

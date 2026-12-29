@@ -9,6 +9,18 @@ struct Shortcut: Equatable {
 
     static let standard = Shortcut(key: kVK_ANSI_C, modifiers: controlKey | optionKey)
 
+    init(key: Int, modifiers: Int) {
+        self.key = key
+        self.modifiers = modifiers
+    }
+
+    /// Nil when the saved numbers are not a shortcut this app would have saved.
+    init?(saved: [Int]) {
+        guard saved.count == 2, (0...127).contains(saved[0]), (0...0xFFFF).contains(saved[1]) else { return nil }
+        self.init(key: saved[0], modifiers: saved[1])
+        guard modifiers & ~Self.symbols.reduce(0, { $0 | $1.1 }) == 0, isSafe else { return nil }
+    }
+
     private static let symbols: [(NSEvent.ModifierFlags, Int, String)] = [
         (.control, controlKey, "⌃"), (.option, optionKey, "⌥"), (.shift, shiftKey, "⇧"), (.command, cmdKey, "⌘"),
     ]
@@ -90,11 +102,7 @@ final class ShortcutSetting: ObservableObject {
         self.defaults = defaults
         hotKey = HotKey(action: action)
         let saved = defaults.array(forKey: Self.key) as? [Int]
-        switch saved?.count {
-        case 0: current = nil
-        case 2: current = Shortcut(key: saved![0], modifiers: saved![1])
-        default: current = .standard
-        }
+        current = saved == [] ? nil : saved.flatMap(Shortcut.init(saved:)) ?? .standard
         registerCurrent()
     }
 

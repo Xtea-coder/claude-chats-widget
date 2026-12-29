@@ -12,8 +12,9 @@ plutil -insert CFBundleIdentifier -string io.github.xtea-coder.claudechats.rende
 plutil -insert CFBundleExecutable -string render $bundle/Info.plist
 plutil -insert CFBundleDevelopmentRegion -string en $bundle/Info.plist
 xcrun swiftc -o $bundle/MacOS/render Shared/*.swift App/Transcript.swift App/Collector.swift App/PanelView.swift Tools/main.swift
-$bundle/MacOS/render "$out" "" -AppleLanguages '(ru)' &
-$bundle/MacOS/render "$out" "-en" -AppleLanguages '(en)' &
-$bundle/MacOS/render "$out" "" --panel -AppleLanguages '(ru)' &
-$bundle/MacOS/render "$out" "-en" --panel -AppleLanguages '(en)' &
-wait
+$bundle/MacOS/render "$out" "" -AppleLanguages '(ru)' & runs=($!)
+$bundle/MacOS/render "$out" "-en" -AppleLanguages '(en)' & runs+=($!)
+$bundle/MacOS/render "$out" "" --panel -AppleLanguages '(ru)' & runs+=($!)
+$bundle/MacOS/render "$out" "-en" --panel -AppleLanguages '(en)' & runs+=($!)
+# По одному: общий wait не сообщает, что какая-то картинка не нарисовалась.
+for run in $runs; do wait $run; done

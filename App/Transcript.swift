@@ -8,15 +8,20 @@ final class Transcript {
     struct Outcome { var recap: String?; var ask: String?; var blocked: Bool; var at: Date }
 
     private(set) var steps: [Step] = []
+    /// When the plan last changed.
+    private(set) var stepsAt = Date.distantPast
     private(set) var outcome: Outcome?
-    private var questions: [(id: String, question: Question)] = []
+    private var questions: [(id: String, question: Question, at: Date)] = []
     private var sawOrphanUpdate = false
 
     private let url: URL
     private var offset: UInt64 = 0
     private var rest = Data()
 
-    var openQuestion: Question? { questions.last?.question }
+    /// The unanswered question, unless the user has moved on with a new message since.
+    func openQuestion(after prompt: Date?) -> Question? {
+        questions.last.flatMap { $0.at >= prompt ?? .distantPast || $0.at == .distantPast ? $0.question : nil }
+    }
 
     init(url: URL) { self.url = url }
 
@@ -74,6 +79,7 @@ final class Transcript {
     private func apply(_ name: String, _ input: [String: Any], id: String, at: Date) {
         if name.hasSuffix("__update_plan") {
             updatePlan(input)
+            stepsAt = at
         } else if name.hasSuffix("__wrap_up") {
             outcome = Outcome(recap: input["recap"] as? String, ask: input["ask"] as? String,
                               blocked: input["blocked"] as? Bool ?? false, at: at)
@@ -81,11 +87,12 @@ final class Transcript {
             sawOrphanUpdate = false
         } else if name == "TodoWrite" {
             steps = Self.steps(input["todos"])
+            stepsAt = at
         } else if name == "AskUserQuestion" {
             let first = (input["questions"] as? [[String: Any]])?.first?["question"] as? String
-            questions.append((id, first.map(Question.text) ?? .answer))
+            questions.append((id, first.map(Question.text) ?? .answer, at))
         } else if name == "ExitPlanMode" {
-            questions.append((id, .planReview))
+            questions.append((id, .planReview, at))
         }
     }
 
@@ -100,10 +107,12 @@ final class Transcript {
             finishCurrent()
             steps[next].status = "in_progress"
         }
-        for number in input["done"] as? [Int] ?? [] where steps.indices.contains(number - 1) {
+        // The numbers come from a model and can be anything, so they are checked before any arithmetic.
+        let numbers = 1...steps.count
+        for number in input["done"] as? [Int] ?? [] where numbers.contains(number) {
             steps[number - 1].status = "completed"
         }
-        if let start = input["start"] as? Int, steps.indices.contains(start - 1) {
+        if let start = input["start"] as? Int, numbers.contains(start) {
             for i in steps.indices where steps[i].status == "in_progress" { steps[i].status = "pending" }
             steps[start - 1].status = "in_progress"
         }

@@ -65,8 +65,7 @@ for font in Bundle.main.urls(forResourcesWithExtension: "ttf", subdirectory: nil
 @MainActor func panelSheet(_ snapshot: Snapshot, hovered: Chat.ID?) -> some View {
     HStack(alignment: .top, spacing: 0) {
         ForEach([ColorScheme.dark, .light], id: \.self) { scheme in
-            PanelView(chats: snapshot.chats, failure: nil, shown: true, open: { _ in }, hovered: hovered)
-                .id(hovered)
+            PanelView(chats: snapshot.chats, failure: nil, shown: true, selected: .constant(hovered), open: { _ in })
                 .frame(width: PanelView.width + PanelView.margin * 2, height: PanelView.height(chats: snapshot.chats.count) + PanelView.margin * 2)
                 .environment(\.colorScheme, scheme)
         }

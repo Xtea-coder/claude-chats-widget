@@ -32,7 +32,7 @@ Chats that wait for you always come first. A row with an arrow `›` can be clic
 
 ## Quick panel
 
-Press `⌃⌥C` (Control + Option + C) or click the spark in the menu bar, and a list of all open chats slides out on the right, over your windows. The row under the mouse is highlighted, and a click opens the chat. To close the panel, press Esc, click outside it or press `⌃⌥C` again.
+Press `⌃⌥C` (Control + Option + C) or click the spark in the menu bar, and a list of all open chats slides out on the right, over your windows. The row under the mouse is highlighted, and a click opens the chat. From the keyboard, choose a chat with `↑` `↓` and open it with `Return`. To close the panel, press Esc, click outside it or press `⌃⌥C` again.
 
 You can change the shortcut in the settings: click it and press a new one. `⌫` removes the shortcut, `Esc` cancels. Use two or more of `⌃ ⌥ ⇧ ⌘` with any other key, or one of `F1`–`F20`.
 
@@ -62,9 +62,11 @@ ditto build/ClaudeChats.app /Applications/ClaudeChats.app
 open /Applications/ClaudeChats.app
 ```
 
+`Tools/test.sh` runs the checks of the code that reads Claude Code's files. The chats in them are made up.
+
 ### Uninstall
 
-In the app's window turn off “Open at login” and click “Quit”. Then delete `ClaudeChats.app` and the folder `~/Library/Application Support/ClaudeChats`. The chosen shortcut is erased by `defaults delete io.github.xtea-coder.claudechats`.
+In the app's window turn off “Open at login” and click “Quit”. Then delete `ClaudeChats.app` and the folder `~/Library/Application Support/ClaudeChats`. If you built from source, delete the `build` folder too: it holds another copy. The chosen shortcut is erased by `defaults delete io.github.xtea-coder.claudechats`.
 
 ## How it works
 
@@ -76,7 +78,7 @@ Every 3 seconds a background app reads files that Claude Code and the Claude app
 
 It writes a short summary to `~/Library/Application Support/ClaudeChats/snapshot.json`, and the widget shows it. The app draws the panel itself, so the panel gets the data directly.
 
-**Privacy.** The app sends nothing over the network and does not change Claude's files. The widget is sandboxed and can see only the folder with the summary.
+**Privacy.** The app sends nothing over the network and does not change Claude's files. Only your user account can read the summary. The widget is sandboxed and can see only the folder with the summary. A `claudechats://` link, wherever it comes from, can only open one of your chats in the Claude app.
 
 **Motion.** In the panel it is smooth. macOS does not run continuous animations in widgets, but it redraws timers every second. The frames of the spark, the dot and the square are drawn as digits of small fonts (`Tools/make-fonts.py`), and a timer plays them at one frame a second. With Reduce Motion on, they stay still. A widget cannot react to the mouse hovering over it: a system process draws it, and the widget's code does not run there. The quick panel does highlight the row under the mouse.
 
@@ -84,7 +86,7 @@ It writes a short summary to `~/Library/Application Support/ClaudeChats/snapshot
 
 - **Updates.** macOS decides when widgets are redrawn, so a status in the widget may lag. The panel updates every 3 seconds.
 - **Shortcut.** The app refuses shortcuts that macOS itself uses, but macOS does not tell which ones other apps use. If something else opens together with the panel, choose another shortcut.
-- **Steps.** They show only when Claude keeps a task plan in the chat. Otherwise you see “Working…” and the time.
+- **Steps.** They show only when Claude keeps a task plan in the chat. Otherwise you see “Working…” and the time. The plans of the Claude app and `TodoWrite` are read, other task lists are not yet.
 - **File format.** These are Claude Code's internal files and their format is not documented. An update of Claude Code may break the widget. Checked with version 2.1.358.
 - **Cloud chats** are not shown, only chats on this Mac.
 - **macOS versions.** Developed on macOS 27.3; not checked on earlier ones.

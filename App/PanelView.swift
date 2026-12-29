@@ -37,19 +37,21 @@ struct PanelView: View {
     static let width: CGFloat = 344
     /// Room around the panel for its shadow; the window is this much larger on every side.
     static let margin: CGFloat = 16
-    private static let headerHeight: CGFloat = 45, rowHeight: CGFloat = 50, inset: CGFloat = 8
+    private static let headerHeight: CGFloat = 45, rowHeight: CGFloat = 50, noteHeight: CGFloat = 46, inset: CGFloat = 8
 
-    static func height(chats: Int) -> CGFloat {
-        headerHeight + 1 + rowHeight * CGFloat(max(chats, 1)) + inset * 2
+    static func height(chats: Int, failure: Bool = false) -> CGFloat {
+        headerHeight + 1 + (failure ? noteHeight : 0) + rowHeight * CGFloat(max(chats, 1)) + inset * 2
     }
 
     let chats: [Chat]
     let failure: String?
     let shown: Bool
+    @Binding var selected: Chat.ID?
+    var scrollsToSelected = false
     let open: (Chat) -> Void
-    @State var hovered: Chat.ID?
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var withoutColor
 
     var body: some View {
         let palette = Palette.current(scheme)
@@ -58,18 +60,22 @@ struct PanelView: View {
             header(palette)
             Rectangle().fill(palette.line).frame(height: 1).padding(.horizontal, 16)
             if let failure {
-                note(Text("The widget did not get its data: \(failure)"), palette)
-            } else if chats.isEmpty {
+                note(Text("The widget did not get its data: \(failure)"), palette).frame(height: Self.noteHeight)
+            }
+            if chats.isEmpty {
                 note(Text("No open chats"), palette)
             } else {
                 TimelineView(.everyMinute) { minute in
-                    ScrollView {
-                        VStack(spacing: 0) {
-                            ForEach(chats) { row($0, now: max(minute.date, .now), palette) }
+                    ScrollViewReader { list in
+                        ScrollView {
+                            VStack(spacing: 0) {
+                                ForEach(chats) { row($0, now: max(minute.date, .now), palette) }
+                            }
+                            .padding(Self.inset)
                         }
-                        .padding(Self.inset)
+                        .scrollBounceBehavior(.basedOnSize)
+                        .onChange(of: selected) { if scrollsToSelected, let selected { list.scrollTo(selected) } }
                     }
-                    .scrollBounceBehavior(.basedOnSize)
                 }
             }
         }
@@ -84,7 +90,7 @@ struct PanelView: View {
         .opacity(shown || !reduceMotion ? 1 : 0)
         .animation(.smooth(duration: 0.35), value: chats)
         // The mouse does not "leave" a row when the panel slides away from under it.
-        .onChange(of: shown) { hovered = nil }
+        .onChange(of: shown) { selected = nil }
     }
 
     private func header(_ palette: Palette) -> some View {
@@ -113,7 +119,7 @@ struct PanelView: View {
         if chat.link == nil {
             content(chat, now: now, lit: false, palette)
         } else {
-            let lit = hovered == chat.id
+            let lit = selected == chat.id
             Button { open(chat) } label: {
                 content(chat, now: now, lit: lit, palette)
                     .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(lit ? palette.hover : .clear))
@@ -123,7 +129,7 @@ struct PanelView: View {
             .pointerStyle(.link)
             .onHover { inside in
                 withAnimation(.easeOut(duration: 0.12)) {
-                    if inside { hovered = chat.id } else if hovered == chat.id { hovered = nil }
+                    if inside { selected = chat.id } else if selected == chat.id { selected = nil }
                 }
             }
         }
@@ -150,11 +156,13 @@ struct PanelView: View {
         .padding(.horizontal, 8)
         .frame(height: Self.rowHeight)
         .accessibilityElement(children: .combine)
+        .accessibilityValue(chat.unspokenState)
     }
 
     @ViewBuilder private func dot(_ chat: Chat, _ palette: Palette) -> some View {
         switch chat.state {
         case .free: Circle().strokeBorder(palette.muted, lineWidth: 1).frame(width: 7, height: 7)
+        case .done where withoutColor: Checkmark(color: palette.color(.done))
         case .working, .done: Circle().fill(palette.color(chat.state)).frame(width: 7, height: 7)
         case .waiting:
             Smooth(running: shown) { seconds in
