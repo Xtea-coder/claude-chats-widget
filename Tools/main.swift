@@ -3,7 +3,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 // Draws the widget with made-up chats; Tools/render.sh builds and runs it once per language: `render <folder> <suffix>`.
-// `--live` draws the real chats instead, `--dump` prints their states without titles, `<folder> --window` records it running.
+// `--live` draws the real chats instead, `--dump` prints their states without titles, `<folder> --window` records it running,
+// `<folder> <suffix> --panel` records the slide-out panel.
 if CommandLine.arguments.contains("--dump") {
     let started = Date()
     let collector = Collector()
@@ -29,14 +30,14 @@ for font in Bundle.main.urls(forResourcesWithExtension: "ttf", subdirectory: nil
     return renderer.cgImage!
 }
 
-@MainActor func save(_ frames: [CGImage], _ name: String, _ type: UTType, to folder: String) {
+@MainActor func save(_ frames: [CGImage], _ name: String, _ type: UTType, to folder: String, delay: Double = 1) {
     let url = URL(fileURLWithPath: "\(folder)/\(name).\(type.preferredFilenameExtension!)")
     let file = CGImageDestinationCreateWithURL(url as CFURL, type.identifier as CFString, frames.count, nil)!
     if frames.count > 1 {
         CGImageDestinationSetProperties(file, [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFLoopCount: 0]] as CFDictionary)
     }
     for frame in frames {
-        CGImageDestinationAddImage(file, frame, [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFDelayTime: 1]] as CFDictionary)
+        CGImageDestinationAddImage(file, frame, [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFDelayTime: delay]] as CFDictionary)
     }
     precondition(CGImageDestinationFinalize(file))
 }
@@ -59,6 +60,22 @@ for font in Bundle.main.urls(forResourcesWithExtension: "ttf", subdirectory: nil
     .padding(32)
     .background(Color.hex(0xCFC8B8))
 }
+
+/// The slide-out panel; `hovered` is the row under the mouse.
+@MainActor func panelSheet(_ snapshot: Snapshot, hovered: Chat.ID?) -> some View {
+    HStack(alignment: .top, spacing: 0) {
+        ForEach([ColorScheme.dark, .light], id: \.self) { scheme in
+            PanelView(chats: snapshot.chats, failure: nil, shown: true, open: { _ in }, hovered: hovered)
+                .id(hovered)
+                .frame(width: PanelView.width + PanelView.margin * 2, height: PanelView.height(chats: snapshot.chats.count) + PanelView.margin * 2)
+                .environment(\.colorScheme, scheme)
+        }
+    }
+    .padding(16)
+    .background(Color.hex(0xCFC8B8))
+}
+
+@MainActor final class Recording { var frames: [CGImage] = [] }
 
 struct AppIcon: View {
     var body: some View {
@@ -100,6 +117,30 @@ MainActor.assumeIsolated {
         app.run()
     }
     let folder = CommandLine.arguments[1]; let suffix = CommandLine.arguments[2]
+    if CommandLine.arguments.contains("--panel") {
+        precondition(!live)
+        // A scrolling list is drawn only in a window, so the panel is recorded from one: the mouse goes down the first rows.
+        let app = NSApplication.shared
+        app.setActivationPolicy(.accessory)
+        let host = NSHostingView(rootView: panelSheet(snapshot, hovered: nil))
+        let window = NSWindow(contentRect: NSRect(origin: .zero, size: host.fittingSize), styleMask: .titled, backing: .buffered, defer: false)
+        window.contentView = host
+        window.orderBack(nil)
+        let recording = Recording(), count = 48, delay = 0.1
+        for frame in 0..<count {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5 + Double(frame) * delay) {
+                let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds)!
+                host.cacheDisplay(in: host.bounds, to: bitmap)
+                recording.frames.append(bitmap.cgImage!)
+                if frame % 12 == 11 { host.rootView = panelSheet(snapshot, hovered: snapshot.chats[frame / 12].id) }
+                if frame == count - 1 {
+                    save(recording.frames, "panel" + suffix, .gif, to: folder, delay: delay)
+                    exit(0)
+                }
+            }
+        }
+        app.run()
+    }
     // The real chats must never end up in the repository, so their picture has a name of its own.
     if live {
         save([picture(sheet(snapshot, [.large, .medium], second: 4, now: now))], "live" + suffix, .png, to: folder)

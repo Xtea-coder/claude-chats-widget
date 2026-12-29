@@ -425,6 +425,23 @@
         }
       }
     },
+    "Claude Code chats (⌃⌥C)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code chats (⌃⌥C)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чаты Claude Code (⌃⌥C)"
+          }
+        }
+      }
+    },
     "Done, PR is open" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -544,6 +561,23 @@
         }
       }
     },
+    "Quick panel: press ⌃⌥C or click the spark in the menu bar." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick panel: press ⌃⌥C or click the spark in the menu bar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрая панель: нажмите ⌃⌥C или звёздочку в строке меню."
+          }
+        }
+      }
+    },
     "Quit" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -608,6 +642,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Запускаю тесты"
+          }
+        }
+      }
+    },
+    "Settings…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройки…"
           }
         }
       }

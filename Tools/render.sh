@@ -11,7 +11,9 @@ plutil -create xml1 $bundle/Info.plist
 plutil -insert CFBundleIdentifier -string io.github.xtea-coder.claudechats.render $bundle/Info.plist
 plutil -insert CFBundleExecutable -string render $bundle/Info.plist
 plutil -insert CFBundleDevelopmentRegion -string en $bundle/Info.plist
-xcrun swiftc -o $bundle/MacOS/render Shared/*.swift App/Transcript.swift App/Collector.swift Tools/main.swift
+xcrun swiftc -o $bundle/MacOS/render Shared/*.swift App/Transcript.swift App/Collector.swift App/PanelView.swift Tools/main.swift
 $bundle/MacOS/render "$out" "" -AppleLanguages '(ru)' &
 $bundle/MacOS/render "$out" "-en" -AppleLanguages '(en)' &
+$bundle/MacOS/render "$out" "" --panel -AppleLanguages '(ru)' &
+$bundle/MacOS/render "$out" "-en" --panel -AppleLanguages '(en)' &
 wait

@@ -76,7 +76,7 @@ private struct Motion: View {
 }
 
 /// Counts every second while the chat works; otherwise says how long ago it changed.
-private struct Elapsed: View {
+struct Elapsed: View {
     let chat: Chat
     let now: Date
     let palette: Palette
@@ -120,7 +120,7 @@ private struct Dot: View {
     }
 }
 
-private struct Elbow: Shape {
+struct Elbow: Shape {
     func path(in rect: CGRect) -> Path {
         Path { p in
             p.move(to: CGPoint(x: rect.minX, y: rect.minY))

@@ -19,6 +19,7 @@ struct SettingsView: View {
                 Text("3. Find “Claude Chats” and drag the size you want under your notifications.")
             }
             .fixedSize(horizontal: false, vertical: true)
+            Text("Quick panel: press ⌃⌥C or click the spark in the menu bar.")
             Toggle("Open at login", isOn: $atLogin)
                 .onChange(of: atLogin) { _, on in setLogin(on) }
             if let loginError { Text(loginError).foregroundStyle(.red) }
