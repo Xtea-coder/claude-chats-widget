@@ -140,6 +140,7 @@ struct PanelView: View {
             HStack(spacing: 8) {
                 dot(chat, palette)
                 Text(chat.name).fontWeight(.medium).foregroundStyle(palette.text)
+                CloudMark(chat: chat, palette: palette)
                 Spacer(minLength: 6)
                 Elapsed(chat: chat, now: now, palette: palette)
                 Text(verbatim: "›")

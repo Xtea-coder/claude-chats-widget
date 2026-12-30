@@ -28,6 +28,7 @@ struct SettingsView: View {
                     atLogin = SMAppService.mainApp.status == .enabled
                 }
             if let loginError { Text(loginError).foregroundStyle(.red) }
+            cloudRow
             HStack {
                 Text("You can close this window: the app keeps running in the background.").foregroundStyle(.secondary)
                 Spacer()
@@ -36,6 +37,32 @@ struct SettingsView: View {
         }
         .padding(20)
         .frame(width: 440)
+    }
+
+    private var cloudRow: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Toggle("Show cloud chats", isOn: Binding { monitor.cloud != .off } set: { monitor.setCloud($0) })
+            Group {
+                switch monitor.cloud {
+                case .off: EmptyView()
+                case .asking: Text("Asking Claude Code for the list…").foregroundStyle(.secondary)
+                case .shown(let count): Text("Cloud chats in the list: \(count)").foregroundStyle(.secondary)
+                case .failed(let failure): Text(Self.words(failure)).foregroundStyle(.red)
+                }
+                Text("When on, Claude Code asks claude.ai for the list once a minute, using your login. This app does not see the login.")
+                    .foregroundStyle(.secondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private static func words(_ failure: CloudChats.Failure) -> LocalizedStringKey {
+        switch failure {
+        case .noClaude: "Claude Code was not found on this Mac."
+        case .signedOut: "Claude Code is not signed in. Run “claude auth login” in Terminal."
+        case .unsupported: "This version of Claude Code cannot list cloud chats. Try updating it."
+        case .noAnswer: "The cloud chats could not be read. The next try is in a minute."
+        }
     }
 
     private var shortcutRow: some View {

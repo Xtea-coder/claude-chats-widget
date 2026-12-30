@@ -146,6 +146,84 @@ for (name, shift, listed) in [("this process", 0.0, true), ("a process of anothe
 }
 check("an unreadable start time is no reason to hide", chats(["procStart": "?"]).count == 1)
 
+// MARK: Cloud chats
+
+let cloudID = "session_01AbCdEfGhIjKlMnOpQrStUv"
+func cloudTime(_ ago: TimeInterval) -> String { (now - ago).formatted(.iso8601.year().month().day().time(includingFractionalSeconds: true)) }
+func cloud(_ fields: [String: Any], ago: TimeInterval = 60) -> Chat? {
+    var row: [String: Any] = ["id": cloudID, "title": "Cloud", "status": "idle", "lifecycle_status": "active", "worker_status": "idle",
+                              "environment_kind": "anthropic_cloud", "last_event_at": cloudTime(ago), "unread": false]
+    row.merge(fields) { $1 }
+    return CloudChats.chats([row], now: now).first
+}
+let asks: [String: Any] = ["status_category": "need_input", "needs_action": "Merge it?", "status_detail": "PR is open"]
+
+check("a cloud chat at work", cloud(["status": "running", "worker_status": "running"])?.state == .working)
+check("one that needs a permission", cloud(["worker_status": "requires_action"]).map { $0.state == .waiting && $0.need == .answer } == true)
+check("one that asked something", cloud(["summary": asks]).map { $0.state == .waiting && $0.detail == "Merge it?" } == true)
+check("a question from before the present work is not shown", cloud(["status": "running", "summary": asks]).map { $0.state == .working && $0.detail == nil } == true)
+check("one marked as completed waits no more", cloud(["summary": asks, "completed_at": cloudTime(0)])?.state == .free)
+check("one that has just finished", cloud(["summary": ["status_category": "completed", "status_detail": "Fixed"]]).map { $0.state == .done && $0.detail == "Fixed" } == true)
+check("finished hours ago and read", cloud([:], ago: 7200)?.state == .free)
+check("finished hours ago and unread", cloud(["unread": true], ago: 7200)?.state == .done)
+check("one from last week is not open", cloud(["unread": true], ago: 7 * 86_400) == nil)
+check("unless it waits for an answer", cloud(["summary": asks], ago: 7 * 86_400)?.state == .waiting)
+for word in ["status", "lifecycle_status"] { check("an archived cloud chat is hidden, by \(word)", cloud([word: "archived", "worker_status": "running"]) == nil) }
+check("Remote Control chats are not cloud chats", cloud(["environment_kind": "bridge"]) == nil)
+check("a cloud chat has a link", cloud([:])?.link?.absoluteString == "claudechats://open/\(cloudID)")
+for id in ["session_../../../x", "session_", "x", "local_\(cloudID)"] { check("no cloud chat with the id \(id)", cloud(["id": id]) == nil) }
+check("six digits of a second", cloud(["last_event_at": "2026-01-02T09:59:00.623451Z"]).map { abs($0.since.timeIntervalSince(now) + 59.4) < 1 } == true)
+check("no fraction of a second", cloud(["last_event_at": "2026-01-02T09:59:00Z"]).map { abs($0.since.timeIntervalSince(now) + 60) < 1 } == true)
+check("other types and words are harmless", cloud(["title": 5, "status": NSNull(), "worker_status": ["x"], "summary": "s", "unread": "yes", "completed_at": 1])?.title == "")
+check("a row without a time is left out", cloud(["last_event_at": NSNull()]) == nil)
+
+let earlier = cloud(["status": "running"], ago: 600)!, later = cloud(["status": "running"], ago: 5)!, finished = cloud([:], ago: 5)!
+check("the time of one turn runs on", CloudChats.keepingStarts([later], from: [earlier]).first?.since == earlier.since)
+check("a new turn starts it anew", CloudChats.keepingStarts([later], from: [finished]).first?.since == later.since)
+
+let own = home.appending(path: "own folder", directoryHint: .isDirectory)
+try files.createDirectory(at: own, withIntermediateDirectories: true)
+_ = chats(["cwd": own.path])
+check("the session that reads the cloud list is not a chat", Collector(home: home, ignoring: own).collect(now: now).isEmpty)
+check("a session elsewhere is", Collector(home: home, ignoring: root).collect(now: now).count == 1)
+
+/// A stand-in for Claude Code. `$request` is what it was asked.
+func ask(_ script: String, timeout: TimeInterval = 5) -> Result<Int, CloudChats.Failure> {
+    let program = root.appending(path: "claude-\(UUID().uuidString)")
+    try! Data("#!/bin/sh\n\(script)\n".utf8).write(to: program)
+    try! files.setAttributes([.posixPermissions: 0o755], ofItemAtPath: program.path)
+    do { return .success(try CloudChats.ask(program, in: root, timeout: timeout).count) } catch { return .failure(error as! CloudChats.Failure) }
+}
+func reply(_ response: String, id: String = "list", subtype: String = "success") -> String {
+    "echo '" + #"{"type":"control_response","response":{"subtype":"\#(subtype)","request_id":"\#(id)","response":\#(response)}}"# + "'"
+}
+let list = reply(#"{"status":"ok","sessions":[{},{}]}"#)
+check("the list is read", ask("read request\ncase $request in *list_cloud_sessions*) \(list);; esac\ncat > /dev/null") == .success(2))
+check("other lines are passed over", ask("echo hello\necho '{}'\n\(reply("{}", id: "other"))\n\(list)") == .success(2))
+check("a list of a megabyte", ask("printf '%s' '{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"list\",\"response\":{\"sessions\":[{\"title\":\"'\nhead -c 1000000 /dev/zero | tr '\\0' x\necho '\"}]}}}'") == .success(1))
+check("not signed in", ask(reply(#"{"status":"unavailable","reason":"not_signed_in"}"#)) == .failure(.signedOut))
+check("no network", ask(reply(#"{"status":"unavailable","reason":"temporarily_unavailable"}"#)) == .failure(.noAnswer))
+check("an old Claude Code", ask(reply("null", subtype: "error")) == .failure(.unsupported))
+check("one that quits at once", ask("exit 1") == .failure(.noAnswer))
+check("no Claude Code", Result { try CloudChats.ask(root.appending(path: "nothing"), in: root) }.map(\.count).mapError { $0 as! CloudChats.Failure } == .failure(.noClaude))
+do {
+    let started = Date()
+    check("one that hangs", ask("trap '' TERM\nwhile :; do sleep 0.2; done", timeout: 0.5) == .failure(.noAnswer))
+    check("does not hang the app", Date().timeIntervalSince(started) < 6)
+}
+
+do {
+    let bundled = home.appending(path: "Library/Application Support/Claude/claude-code/2.1/abc/claude.app/Contents/MacOS/claude")
+    let own = home.appending(path: ".local/bin/claude")
+    check("no Claude Code anywhere", CloudChats.executable(home: home, shared: []) == nil)
+    for (name, program) in [("the app's copy", bundled), ("the user's own copy comes first", own)] {
+        try files.createDirectory(at: program.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("#!/bin/sh\n".utf8).write(to: program)
+        try files.setAttributes([.posixPermissions: 0o755], ofItemAtPath: program.path)
+        check(name, CloudChats.executable(home: home, shared: [])?.resolvingSymlinksInPath().path == program.resolvingSymlinksInPath().path)
+    }
+}
+
 // MARK: Times and the summary file
 
 for seconds in [1e300, -1e300, Double.infinity, -Double.infinity, Double.nan] {

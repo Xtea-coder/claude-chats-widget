@@ -3,12 +3,17 @@ import Foundation
 /// Reads the chats Claude Code has open on this Mac. Read-only, and nothing leaves the machine.
 final class Collector {
     private let home: URL
+    /// Sessions in this folder are the app's own.
+    private let ignored: String
     private var known: [String: Session] = [:]
     private var transcripts: [String: Transcript] = [:]
     private var records: [String: (modified: Date, record: AppRecord)] = [:]
     private var recordPaths: [String: URL] = [:]
 
-    init(home: URL = FileManager.default.homeDirectoryForCurrentUser) { self.home = home }
+    init(home: URL = FileManager.default.homeDirectoryForCurrentUser, ignoring folder: URL = SnapshotFile.cloudFolder) {
+        self.home = home
+        ignored = Self.path(folder)
+    }
 
     private struct Session: Decodable {
         var pid: Int32
@@ -44,15 +49,13 @@ final class Collector {
         known = read
         // One chat can be open in two terminals; the one that changed last speaks for it.
         var live: [String: (session: Session, started: Date)] = [:]
-        for session in read.values where Self.isFileName(session.sessionId) {
+        for session in read.values where Self.isFileName(session.sessionId) && session.cwd.map({ Self.path(URL(fileURLWithPath: $0)) }) != ignored {
             guard let started = Self.processStart(session) else { continue }
             if let other = live[session.sessionId]?.session, other.statusUpdatedAt ?? 0 >= session.statusUpdatedAt ?? 0 { continue }
             live[session.sessionId] = (session, started)
         }
         transcripts = transcripts.filter { live[$0.key] != nil }
-        return live.values.compactMap { chat($0.session, started: $0.started, now: now) }.sorted {
-            ($0.state.order, -$0.since.timeIntervalSince1970, $0.id) < ($1.state.order, -$1.since.timeIntervalSince1970, $1.id)
-        }
+        return live.values.compactMap { chat($0.session, started: $0.started, now: now) }.sorted(by: Chat.comesFirst)
     }
 
     /// When the chat's process started. Nil if it is gone, or if its number now belongs to another program.
@@ -163,6 +166,8 @@ final class Collector {
         return nil
     }
 
+    private static func path(_ folder: URL) -> String { folder.resolvingSymlinksInPath().path }
+
     /// Ids become parts of paths, so nothing like "../" may get through.
     private static func isFileName(_ id: String) -> Bool { id.wholeMatch(of: #/[A-Za-z0-9_-]{1,100}/#) != nil }
 
@@ -171,7 +176,7 @@ final class Collector {
         milliseconds.flatMap { (0...4_102_444_800_000).contains($0) ? Date(timeIntervalSince1970: $0 / 1000) : nil }
     }
 
-    private static func oneLine(_ text: String?) -> String? {
+    static func oneLine(_ text: String?) -> String? {
         guard let text else { return nil }
         let line = text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         return line.isEmpty ? nil : String(line.prefix(120))

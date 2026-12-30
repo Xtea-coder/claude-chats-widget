@@ -31,13 +31,23 @@ struct Chat: Codable, Hashable, Identifiable {
     var since: Date
     /// The desktop app's session id; nil for a chat that runs in a terminal.
     var appSession: String?
+    /// The session id of a chat that runs in the cloud.
+    var cloudSession: String?
+
+    var session: String? { appSession ?? cloudSession }
 
     var link: URL? {
-        appSession.flatMap { URL(string: "claudechats://open/\($0)") }
+        session.flatMap { URL(string: "claudechats://open/\($0)") }
     }
 
-    /// The only form of session id that is ever put into a link or taken from one.
+    /// The only forms of session id that are ever put into a link or taken from one.
     static func isAppSession(_ id: String) -> Bool { id.wholeMatch(of: #/local_[0-9a-f-]{36}/#) != nil }
+    static func isCloudSession(_ id: String) -> Bool { id.wholeMatch(of: #/session_[0-9A-Za-z]{10,60}/#) != nil }
+
+    /// Those that wait for the user come first, then the latest.
+    static func comesFirst(_ a: Chat, _ b: Chat) -> Bool {
+        (a.state.order, -a.since.timeIntervalSince1970, a.id) < (b.state.order, -b.since.timeIntervalSince1970, b.id)
+    }
 }
 
 struct Snapshot: Codable {
@@ -55,6 +65,9 @@ enum SnapshotFile {
     }
 
     static var url: URL { directory.appending(path: "snapshot.json") }
+
+    /// Where Claude Code is started to ask it for the cloud chats. Its own session there is not a chat of the user's.
+    static var cloudFolder: URL { directory.appending(path: "cloud", directoryHint: .isDirectory) }
 
     static func read() -> Snapshot? {
         guard let data = try? Data(contentsOf: url) else { return nil }
