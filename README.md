@@ -1,58 +1,58 @@
 <p align="center"><img src="docs/icon.png" width="112" alt=""></p>
-<h1 align="center">Чаты Claude</h1>
-<p align="center">Виджет для Центра уведомлений macOS и быстрая панель: статусы и этапы открытых чатов Claude Code поверх любого окна.</p>
-<p align="center">Русский · <a href="README.en.md">English</a></p>
+<h1 align="center">Claude Chats</h1>
+<p align="center">A macOS Notification Center widget and a quick panel: the status and current step of your open Claude Code chats, over any window.</p>
+<p align="center">English · <a href="README.ru.md">Русский</a></p>
 
-Свайп двумя пальцами от правого края трекпада, и видно, какой чат работает и на каком он шаге, какой закончил, а какой ждёт вашего ответа. Открывать приложение Claude для этого не нужно. Тот же список открывает быстрая панель: нажмите `⌃⌥C`.
+Swipe left with two fingers from the right edge of the trackpad to see which chat is working and on which step, which one is done, and which one waits for your answer. You don't have to open the Claude app. The quick panel shows the same list: press `⌃⌥C`.
 
-## Как выглядит
+## What it looks like
 
-**Большой виджет: «Дерево»**
+**Large widget**
 
-![Большой виджет в тёмной и светлой теме](docs/tree.gif)
+![The large widget in dark and light](docs/tree-en.gif)
 
-**Средний виджет**
+**Medium widget**
 
-![Средний виджет в тёмной и светлой теме](docs/medium.gif)
+![The medium widget in dark and light](docs/medium-en.gif)
 
-**Быстрая панель**
+**Quick panel**
 
-![Быстрая панель в тёмной и светлой теме, строка под мышью подсвечена](docs/panel.gif)
+![The quick panel in dark and light, the row under the mouse is highlighted](docs/panel-en.gif)
 
-Это рендер настоящего кода виджета и панели. Чаты на картинках вымышленные.
+These pictures are drawn by the widget's and the panel's own code. The chats in them are made up.
 
-| Цвет | Статус |
+| Color | Status |
 | --- | --- |
-| Сиреневый, точка пульсирует | Ждёт вас: Claude задал вопрос или просит разрешение |
-| Терракотовый | Работает: сверху крутится звёздочка, идут секунды, квадратики показывают шаг плана, текущий мигает |
-| Зелёный | Закончил |
-| Серый | Свободен |
+| Lilac, pulsing dot | Waiting for you: Claude asked a question or needs permission |
+| Terracotta | Working: the spark at the top turns, the seconds run, and the squares show the step of the plan, the current one blinks |
+| Green | Done |
+| Gray | Idle |
 
-Чаты, которые ждут вас, всегда стоят первыми. Строку со стрелкой `›` можно нажать: этот чат откроется в приложении Claude. У чатов из терминала стрелки нет, потому что открывать там нечего. Тема и язык (русский или английский) берутся из системы.
+Chats that wait for you always come first. A row with an arrow `›` can be clicked: it opens that chat in the Claude app. Chats that run in a terminal have no arrow, because there is nothing to open. The app follows the system's appearance and language (English or Russian).
 
-## Быстрая панель
+## Quick panel
 
-Нажмите `⌃⌥C` (Control + Option + C) или звёздочку в строке меню, и справа поверх окон выедет список всех открытых чатов. Строка под мышью подсвечивается, нажатие открывает чат. С клавиатуры чат выбирают стрелками `↑` `↓` и открывают `Return`. Панель закрывается по Esc, по нажатию мимо неё или повторному `⌃⌥C`.
+Press `⌃⌥C` (Control + Option + C) or click the spark in the menu bar, and a list of all open chats slides out on the right, over your windows. The row under the mouse is highlighted, and a click opens the chat. From the keyboard, choose a chat with `↑` `↓` and open it with `Return`. To close the panel, press Esc, click outside it or press `⌃⌥C` again.
 
-Сочетание можно поменять в настройках: нажмите на него и введите новое. `⌫` убирает сочетание совсем, `Esc` отменяет ввод. Подойдут две и более клавиш из `⌃ ⌥ ⇧ ⌘` с любой другой или одна из `F1`–`F20`.
+You can change the shortcut in the settings: click it and press a new one. `⌫` removes the shortcut, `Esc` cancels. Use two or more of `⌃ ⌥ ⇧ ⌘` with any other key, or one of `F1`–`F20`.
 
-Правая кнопка мыши на звёздочке открывает настройки и выход. Виджет для панели добавлять не нужно, достаточно запущенного приложения.
+Right-click the spark for settings and quitting. The panel works without the widget: the app only has to be running.
 
-## Установка
+## Install
 
-Нужны macOS 15 или новее и [приложение Claude](https://claude.com/download) с Claude Code.
+You need macOS 15 or later and the [Claude app](https://claude.com/download) with Claude Code.
 
-1. Скачайте `ClaudeChats-…-macos-universal.zip` со страницы [последнего релиза](https://github.com/Xtea-coder/claude-chats-widget/releases/latest) и распакуйте.
-2. Перенесите `ClaudeChats.app` в папку «Программы».
-3. Откройте приложение. Сборка не заверена Apple, поэтому первый запуск macOS заблокирует. Откройте «Системные настройки» → «Конфиденциальность и безопасность» и внизу разрешите запуск ClaudeChats. Если не хотите этого делать, соберите приложение из исходников.
-4. В окне приложения включите «Запускать при входе в систему», чтобы виджет получал данные и после перезагрузки.
-5. Откройте Центр уведомлений, внизу нажмите «Изменить виджеты», найдите «Чаты Claude» и перетащите нужный размер.
+1. Download `ClaudeChats-…-macos-universal.zip` from the [latest release](https://github.com/Xtea-coder/claude-chats-widget/releases/latest) and unzip it.
+2. Move `ClaudeChats.app` to Applications.
+3. Open the app. The build is not notarized by Apple, so macOS blocks the first launch. Go to System Settings → Privacy & Security and allow ClaudeChats at the bottom. If you'd rather not, build the app from source.
+4. In the app's window turn on “Open at login”, so the widget keeps getting data after a restart.
+5. Open Notification Center, click “Edit Widgets” at the bottom, find “Claude Chats” and drag in the size you want.
 
-Окно приложения можно закрыть, оно продолжит работать в фоне. Чтобы вернуть окно, откройте приложение ещё раз или выберите «Настройки…» правой кнопкой на звёздочке в строке меню.
+You can close the app's window: it keeps running in the background. To bring the window back, open the app again or right-click the spark in the menu bar and choose “Settings…”.
 
-### Сборка из исходников
+### Build from source
 
-Нужен Xcode, аккаунт разработчика не требуется.
+You need Xcode. A developer account is not required.
 
 ```bash
 git clone https://github.com/Xtea-coder/claude-chats-widget.git
@@ -62,33 +62,37 @@ ditto build/ClaudeChats.app /Applications/ClaudeChats.app
 open /Applications/ClaudeChats.app
 ```
 
-Проверки кода, который читает файлы Claude Code, запускает `Tools/test.sh`. Чаты в них вымышленные.
+`Tools/test.sh` runs the checks of the code that reads Claude Code's files. The chats in them are made up.
 
-### Удаление
+### Uninstall
 
-В окне приложения выключите запуск при входе и нажмите «Завершить». Затем удалите `ClaudeChats.app` и папку `~/Library/Application Support/ClaudeChats`. Если собирали из исходников, удалите и папку `build`: в ней лежит ещё одна копия. Выбранное сочетание клавиш стирает команда `defaults delete io.github.xtea-coder.claudechats`.
+In the app's window turn off “Open at login” and click “Quit”. Then delete `ClaudeChats.app` and the folder `~/Library/Application Support/ClaudeChats`. If you built from source, delete the `build` folder too: it holds another copy. The chosen shortcut is erased by `defaults delete io.github.xtea-coder.claudechats`.
 
-## Как это работает
+## How it works
 
-Фоновое приложение раз в 3 секунды читает файлы, которые Claude Code и приложение Claude ведут на этом Mac:
+Every 3 seconds a background app reads files that Claude Code and the Claude app keep on this Mac:
 
-- `~/.claude/sessions`: открытые чаты и их статус;
-- `~/.claude/projects`: журналы чатов, из них берутся план и вопросы к вам. Читается только конец файла;
-- `~/Library/Application Support/Claude/claude-code-sessions`: названия и время последнего ответа.
+- `~/.claude/sessions`: open chats and their status;
+- `~/.claude/projects`: chat transcripts, for the plan and the questions to you. Only the end of a file is read;
+- `~/Library/Application Support/Claude/claude-code-sessions`: titles and the time of the last reply.
 
-Краткая сводка записывается в `~/Library/Application Support/ClaudeChats/snapshot.json`, и её показывает виджет. Панель рисует само приложение, поэтому берёт данные напрямую.
+It writes a short summary to `~/Library/Application Support/ClaudeChats/snapshot.json`, and the widget shows it. The app draws the panel itself, so the panel gets the data directly.
 
-**Приватность.** Приложение ничего не отправляет в сеть и не меняет файлы Claude. Сводка доступна только вашей учётной записи. Виджет работает в песочнице и видит только папку со сводкой. Ссылка `claudechats://`, откуда бы она ни пришла, может только открыть один из ваших чатов в приложении Claude.
+**Privacy.** The app sends nothing over the network and does not change Claude's files. Only your user account can read the summary. The widget is sandboxed and can see only the folder with the summary. A `claudechats://` link, wherever it comes from, can only open one of your chats in the Claude app.
 
-**Анимация.** В панели она плавная. Непрерывную анимацию macOS в виджетах не показывает, но таймеры перерисовывает каждую секунду. Кадры звёздочки, точки и квадратика нарисованы как цифры маленьких шрифтов (`Tools/make-fonts.py`), и таймер показывает их по одному в секунду. Если в системе включено «Уменьшение движения», они неподвижны. На наведение мыши виджет реагировать не может: его рисует системный процесс, а код виджета там не выполняется. Подсветка при наведении есть в быстрой панели.
+**Motion.** In the panel it is smooth. macOS does not run continuous animations in widgets, but it redraws timers every second. The frames of the spark, the dot and the square are drawn as digits of small fonts (`Tools/make-fonts.py`), and a timer plays them at one frame a second. With Reduce Motion on, they stay still. A widget cannot react to the mouse hovering over it: a system process draws it, and the widget's code does not run there. The quick panel does highlight the row under the mouse.
 
-## Ограничения
+## Limitations
 
-- **Обновление.** Перерисовкой виджетов управляет macOS, поэтому статус в виджете может отставать. Панель обновляется раз в 3 секунды.
-- **Горячая клавиша.** Сочетания самой macOS приложение не примет, а о занятых другими программами система не сообщает. Если вместе с панелью срабатывает что-то ещё, выберите другое сочетание.
-- **Этапы.** Они видны, только если Claude ведёт в чате план задач. Иначе показывается «Работает…» и время. Читаются планы приложения Claude и `TodoWrite`, другие списки задач пока нет.
-- **Формат данных.** Это внутренние файлы Claude Code, их формат не документирован. После обновления Claude Code виджет может потребовать правки. Проверялось с версией 2.1.358.
-- **Облачные чаты** не показываются, только чаты на этом Mac.
-- **Версии macOS.** Разрабатывалось на macOS 27.3, на более ранних не проверялось.
+- **Updates.** macOS decides when widgets are redrawn, so a status in the widget may lag. The panel updates every 3 seconds.
+- **Shortcut.** The app refuses shortcuts that macOS itself uses, but macOS does not tell which ones other apps use. If something else opens together with the panel, choose another shortcut.
+- **Steps.** They show only when Claude keeps a task plan in the chat. Otherwise you see “Working…” and the time. The plans of the Claude app and `TodoWrite` are read, other task lists are not yet.
+- **File format.** These are Claude Code's internal files and their format is not documented. An update of Claude Code may break the widget. Checked with version 2.1.358.
+- **Cloud chats** are not shown, only chats on this Mac.
+- **macOS versions.** Developed on macOS 27.3; not checked on earlier ones.
 
-Неофициальный проект, с Anthropic не связан. Claude и Claude Code — товарные знаки Anthropic.
+## License
+
+[MIT](LICENSE).
+
+An unofficial project, not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic.
