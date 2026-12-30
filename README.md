@@ -3,6 +3,9 @@
 <p align="center">A macOS Notification Center widget and a quick panel: the status and current step of your open Claude Code chats, over any window.</p>
 <p align="center">English · <a href="README.ru.md">Русский</a></p>
 
+<p align="center"><img src="docs/demo-en.gif" width="830" alt="The quick panel slides out over the editor, a chat turns lilac and moves to the top, a click opens it"></p>
+<p align="center"><sub>An animation drawn after the app's code, not a screen recording. The chat window in it is simplified.</sub></p>
+
 Swipe left with two fingers from the right edge of the trackpad to see which chat is working and on which step, which one is done, and which one waits for your answer. You don't have to open the Claude app. The quick panel shows the same list: press `⌃⌥C`.
 
 ## What it looks like
