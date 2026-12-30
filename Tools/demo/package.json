@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "description": "Renders the demo film of Claude Chats and the GIFs for the README",
+  "scripts": {
+    "film": "node render.js",
+    "gif": "node render.js --gif"
+  },
+  "devDependencies": {
+    "@fontsource-variable/jetbrains-mono": "6.0.1",
+    "@fontsource/inter": "6.0.1",
+    "playwright": "1.63.0"
+  }
+}

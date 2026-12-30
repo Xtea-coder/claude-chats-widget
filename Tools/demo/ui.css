@@ -1,0 +1,33 @@
+/* The panel and the widgets in points, checked against the pictures in docs/. SF Mono is not free to ship, so its look-alike stands in. */
+@font-face{font-family:'CC Spark';src:url(../../Widget/Fonts/ClaudeChatsSpark.ttf)}
+@font-face{font-family:'CC Pulse';src:url(../../Widget/Fonts/ClaudeChatsPulse.ttf)}
+@font-face{font-family:'CC Square';src:url(../../Widget/Fonts/ClaudeChatsSquare.ttf)}
+@font-face{font-family:Mono;font-weight:100 800;src:url(node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2)}
+@font-face{font-family:Mono;font-weight:100 800;src:url(node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-wght-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+*{box-sizing:border-box;margin:0;padding:0}
+i,b{font-style:normal;font-weight:inherit;display:block;flex:none}
+.panel,.widget{font:440 12px/15px Mono,monospace;letter-spacing:.19px;white-space:nowrap;color:#F5F4EE;font-feature-settings:"calt" 0;text-rendering:geometricPrecision}
+.name{font-weight:590;color:#F5F4EE}.el{margin-left:auto;color:#96938A}.grow{flex:1}
+.dot,.dw{width:7px;height:7px;border-radius:50%;position:relative;flex:none}.dot b{position:absolute;inset:0;border-radius:50%}
+.sq{width:7px;height:7px}.sqs{display:flex;gap:3px;flex:none}
+.panel span,.widget span{white-space:pre}
+.name,.el,.arr,.l2 .lay>span,.wf span,.m1 span,.mb>span,.mc span{position:relative;top:.5px}
+.sqs{top:0!important}
+.l1,.l2,.lay,.ph,.wh,.wf,.m1,.m2,.mb,.mc{display:flex;align-items:center;gap:8px}
+.lay{position:absolute;inset:0}.l2{position:relative;height:15px}.dw .lay{display:block}
+.elbow{flex:none;margin:-6px -1px 0 2px;overflow:visible}
+.panel{width:344px;border-radius:20px;corner-shape:round;background:#262624;box-shadow:0 4px 18px rgba(0,0,0,.42),0 14px 44px rgba(0,0,0,.35);position:relative;overflow:hidden}
+.panel::after{content:'';position:absolute;inset:0;border:1px solid #3B3A36;border-radius:inherit;corner-shape:inherit;pointer-events:none}
+.ph{height:45px;padding:1px 16px 0}.pl{height:1px;margin:0 16px;background:#3B3A36}
+.rows{position:relative;margin:8px}.row{position:absolute;left:0;right:0;height:50px;padding:8px 8px 0}
+.row .l1,.row .l2{position:relative}.row .l1{height:15px}.row .l2{margin-top:4px}
+.hov{position:absolute;inset:0;border-radius:12px;corner-shape:superellipse(1.35);background:#363532}
+.widget{width:344px;padding:16px;border-radius:22px;corner-shape:round;background:#262624;position:relative;overflow:hidden}
+.large{height:344px}.medium{height:164px}
+.wh{gap:7px;height:16px;padding-top:0;margin-left:-2px}.wl{height:1px;background:#3B3A36;margin:10px 0}
+.wrow{position:absolute;left:16px;right:16px;top:53px}.wrow .l2{margin-top:4px}.wrow .l1{height:15px}.clip{overflow:hidden}
+.wf{position:absolute;left:16px;bottom:16px;color:#96938A}
+.mo{position:relative;flex:none}.mo b{position:absolute;left:50%;top:50%;letter-spacing:0;text-align:center}
+.m1{gap:7px;margin-left:-2px;height:16px}.m2{height:15px;margin-top:5px}.mb .t{overflow:hidden;text-overflow:ellipsis;min-width:0}.mb .grow{min-width:8px}
+.mb{position:absolute;left:16px;right:16px;top:97px;height:27px;padding:0 10px;border:1px solid;border-radius:8px}
+.mc{gap:14px;position:absolute;left:16px;bottom:16px;height:15px}

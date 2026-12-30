@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Claude Chats demo</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2)}
+@font-face{font-family:Inter;font-weight:400;src:url(node_modules/@fontsource/inter/files/inter-cyrillic-400-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Inter;font-weight:600;src:url(node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(node_modules/@fontsource/inter/files/inter-cyrillic-600-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#141413}
+#world{position:absolute;left:0;top:0;width:1440px;height:810px;transform-origin:0 0}
+#back,#wall,#shade{position:absolute;inset:0}#wall svg{position:absolute;inset:0}
+.win{position:absolute;border-radius:12px;overflow:hidden;box-shadow:0 0 0 .5px rgba(255,255,255,.16) inset,0 0 0 .5px rgba(0,0,0,.6),0 18px 50px rgba(0,0,0,.5)}
+.lights{position:absolute;left:14px;top:13px;display:flex;gap:8px}.lights i{width:11px;height:11px;border-radius:50%;background:#55534D}
+#editor{left:52px;top:56px;width:1150px;height:700px;background:#1A1A18;font:400 13.5px/22px Mono;color:#CFCCC0;font-feature-settings:"calt" 0}
+#editor .bar{height:38px;background:#21211F;font:400 12px/38px Inter;color:#96938A;text-align:center}
+#editor .side{position:absolute;left:0;top:38px;bottom:0;width:190px;background:#1E1E1C;padding:14px 0 0 18px;font:400 12.5px/25px Inter;color:#7E7B72}
+#editor .side b{display:inline;color:#DAD7CB;font-weight:400}
+#code{position:absolute;left:190px;top:50px;right:0;white-space:pre}
+#code div{height:22px;padding-left:62px;position:relative}#code div::before{content:attr(n);position:absolute;left:0;width:42px;text-align:right;color:#55534C}
+#code .cur{background:#23231F}
+.k{color:#C6A97F}.y{color:#8FB1BA}.s{color:#A8AE8C}.c{color:#6B6960}
+.caret{display:inline-block;width:1.5px;height:17px;background:#F5F4EE;vertical-align:-3px}
+#chat{left:446px;top:130px;width:680px;height:470px;background:#2A2A28;font:400 14px/21px Inter;color:#E8E6DC}
+#chat .bar{height:38px;font:600 13px/38px Inter;text-align:center;color:#D8D5C9;border-bottom:1px solid #3B3A36}
+#chat .me{position:absolute;right:26px;top:58px;background:#3B3A36;border-radius:14px;padding:9px 15px}
+#chat .it{position:absolute;left:30px;top:122px}
+#card{position:absolute;left:30px;right:30px;top:158px;border:1px solid #4C4A45;border-radius:14px;padding:16px 18px;background:#30302D}
+#card h3{font:600 16px/22px Inter;color:#F5F4EE;margin-bottom:12px}
+#card .o{height:38px;border-radius:9px;border:1px solid #4C4A45;margin-top:8px;display:flex;align-items:center;padding:0 14px;font:440 14px Mono;color:#E8E6DC}
+#ans{position:absolute;left:30px;top:388px;display:flex;align-items:center;gap:10px;color:#B8B5A9}
+#menubar{position:absolute;left:0;right:0;top:0;height:24px;background:rgba(20,18,20,.46);font:400 13px/24px Inter;color:#F5F4EE;display:flex;align-items:center;padding:0 16px;gap:20px}
+#menubar .r{margin-left:auto;display:flex;gap:16px;align-items:center}
+#panelBox{position:absolute;left:1088px;top:32px}#nc{position:absolute;left:1080px;top:42px}
+#nc .widget{position:absolute;left:0;box-shadow:0 10px 34px rgba(0,0,0,.38)}#nc .medium{top:360px}
+#cursor{position:absolute;left:0;top:0;width:0;height:0}#cursor svg{position:absolute;overflow:visible;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.5))}
+/* what is said over the picture */
+#over{position:absolute;inset:0}
+.cap{position:absolute;left:112px;font:640 62px/76px Mono;letter-spacing:-.035em;color:#F5F4EE;white-space:pre;font-feature-settings:"calt" 0;text-rendering:geometricPrecision}
+.cap .w{color:#B1B9F9}
+.key{position:absolute;width:132px;height:132px;border-radius:24px;background:#3A3935;box-shadow:inset 0 2px 0 rgba(255,255,255,.14),inset 0 0 0 1.5px rgba(255,255,255,.07)}
+.key svg{position:absolute;right:20px;top:20px}.key span{position:absolute;left:20px;bottom:15px;font:440 21px Mono;color:#CFCCC0}
+.key .big{left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font:500 54px Mono;color:#F5F4EE}
+#pad{position:absolute;left:112px;top:640px;width:380px;height:250px;border-radius:26px;background:#33322F;box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 0 0 1.5px rgba(255,255,255,.08),0 12px 40px rgba(0,0,0,.35);overflow:hidden}
+#pad i{position:absolute;width:46px;height:46px;border-radius:50%;background:#F5F4EE}
+#pad b{position:absolute;height:46px;border-radius:23px}
+#plan{position:absolute;left:112px;top:944px;display:flex;gap:10px}#plan i{width:24px;height:24px}
+#plate{position:absolute;background:#262624}
+#end{position:absolute;inset:0}
+#end .row{all:unset;position:absolute;left:112px;top:330px;display:flex;align-items:center;gap:32px;font:680 100px/120px Mono;letter-spacing:-.045em;color:#F5F4EE;font-feature-settings:"calt" 0;white-space:pre}
+#end .row i{width:36px;height:36px;border-radius:50%;background:#8CC58F}
+#end .sub{position:absolute;left:180px;top:474px;font:440 37px/52px Mono;letter-spacing:-.02em;color:#8CC58F;white-space:pre}
+#end svg.e{position:absolute;left:129px;top:462px}
+#end .url{position:absolute;left:180px;top:600px;font:500 37px/52px Mono;letter-spacing:-.02em;color:#F5F4EE;white-space:pre}
+#end .no{position:absolute;left:180px;top:942px;font:440 23px/28px Mono;color:#96938A;white-space:pre}
+#end .ico{position:absolute;left:1390px;top:286px;width:418px;height:418px;border-radius:94px;background:#262624;box-shadow:0 0 0 2px #4C4A45,0 30px 70px rgba(0,0,0,.45);overflow:hidden}#end .ico img{position:absolute;left:-51px;top:-51px;width:520px}
+</style></head><body>
+<div id="world"><div id="back"><div id="wall"></div><div id="editor" class="win"><div class="lights"><i></i><i></i><i></i></div><div class="bar">Model.swift</div><div class="side"></div><div id="code"></div></div>
+<div id="menubar"></div><div id="shade"></div><div id="chat" class="win"></div></div>
+<div id="nc"></div><div id="panelBox"></div><div id="cursor"></div></div>
+<div id="over"></div><div id="plate"></div><div id="end"></div>
+<script src="ui.js"></script><script src="scene.js"></script></body></html>
