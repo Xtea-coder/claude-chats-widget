@@ -16,6 +16,8 @@ enum ChatState: String, Codable {
 /// What a waiting chat needs when there is no question text to show. The widget puts it into words in its own language.
 enum ChatNeed: String, Codable {
     case answer, permission, planReview
+    /// The last turn failed; the detail, if any, says how.
+    case failure
 }
 
 struct Chat: Codable, Hashable, Identifiable {

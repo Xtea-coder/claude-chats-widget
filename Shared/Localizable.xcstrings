@@ -476,6 +476,23 @@
         }
       }
     },
+    "Claude Code did not give the list: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code did not give the list: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code не выдал список: %@"
+          }
+        }
+      }
+    },
     "Claude Code is not signed in. Run “claude auth login” in Terminal." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -574,6 +591,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Готово, PR открыт"
+          }
+        }
+      }
+    },
+    "Error: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ошибка: %@"
           }
         }
       }
@@ -948,6 +982,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Шаг %1$lld из %2$lld"
+          }
+        }
+      }
+    },
+    "Stopped with an error" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped with an error"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановился с ошибкой"
           }
         }
       }

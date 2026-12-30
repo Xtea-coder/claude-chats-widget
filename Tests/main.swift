@@ -166,6 +166,14 @@ check("one marked as completed waits no more", cloud(["summary": asks, "complete
 check("one that has just finished", cloud(["summary": ["status_category": "completed", "status_detail": "Fixed"]]).map { $0.state == .done && $0.detail == "Fixed" } == true)
 check("finished hours ago and read", cloud([:], ago: 7200)?.state == .free)
 check("finished hours ago and unread", cloud(["unread": true], ago: 7200)?.state == .done)
+let failure: [String: Any] = ["status_category": "failed", "status_detail": "The build broke"]
+check("one whose last turn failed", cloud(["summary": failure]).map { $0.state == .waiting && $0.need == .failure && $0.detail == "The build broke" } == true)
+for word in ["status", "lifecycle_status"] { check("one that failed as a whole, by \(word)", cloud([word: "failed"]).map { $0.state == .waiting && $0.need == .failure } == true) }
+check("a failure from before the present work is not shown", cloud(["status": "running", "summary": failure])?.state == .working)
+check("a failure marked as completed", cloud(["summary": failure, "completed_at": cloudTime(0)])?.state == .free)
+check("a failure is forgotten in a day", cloud(["summary": failure], ago: 2 * 86_400) == nil)
+check("one that is starting", cloud(["status": "pending", "worker_status": NSNull()])?.state == .working)
+check("one that has been starting for too long", cloud(["status": "pending", "worker_status": NSNull(), "unread": true], ago: 1200)?.state == .free)
 check("one from last week is not open", cloud(["unread": true], ago: 7 * 86_400) == nil)
 check("unless it waits for an answer", cloud(["summary": asks], ago: 7 * 86_400)?.state == .waiting)
 for word in ["status", "lifecycle_status"] { check("an archived cloud chat is hidden, by \(word)", cloud([word: "archived", "worker_status": "running"]) == nil) }
@@ -203,6 +211,8 @@ check("other lines are passed over", ask("echo hello\necho '{}'\n\(reply("{}", i
 check("a list of a megabyte", ask("printf '%s' '{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"list\",\"response\":{\"sessions\":[{\"title\":\"'\nhead -c 1000000 /dev/zero | tr '\\0' x\necho '\"}]}}}'") == .success(1))
 check("not signed in", ask(reply(#"{"status":"unavailable","reason":"not_signed_in"}"#)) == .failure(.signedOut))
 check("no network", ask(reply(#"{"status":"unavailable","reason":"temporarily_unavailable"}"#)) == .failure(.noAnswer))
+check("a refusal comes with its reason", ask(reply(#"{"status":"unavailable","reason":"not_allowed","message":"Not from this computer."}"#)) == .failure(.refused("Not from this computer.")))
+check("a refusal without a reason", ask(reply(#"{"status":"unavailable","reason":"not_allowed","message":""}"#)) == .failure(.noAnswer))
 check("an old Claude Code", ask(reply("null", subtype: "error")) == .failure(.unsupported))
 check("one that quits at once", ask("exit 1") == .failure(.noAnswer))
 check("no Claude Code", Result { try CloudChats.ask(root.appending(path: "nothing"), in: root) }.map(\.count).mapError { $0 as! CloudChats.Failure } == .failure(.noClaude))

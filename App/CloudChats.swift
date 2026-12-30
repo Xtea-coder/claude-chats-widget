@@ -3,10 +3,16 @@ import Foundation
 /// Asks Claude Code for the account's cloud chats. Claude Code signs in by itself, so this app never sees the login.
 /// It is asked for the list only: no model runs and nothing is changed.
 enum CloudChats {
-    enum Failure: Error, Equatable { case noClaude, signedOut, unsupported, noAnswer }
+    enum Failure: Error, Equatable {
+        case noClaude, signedOut, unsupported, noAnswer
+        /// With the sentence Claude Code gives for a person to read.
+        case refused(String)
+    }
 
     /// A chat with nothing new for this long is no longer "open". One that waits for the user stays, whatever its age.
     static let forgottenAfter: TimeInterval = 24 * 3600
+    /// The machine of a new chat starts within this time, or something is wrong with it. The Claude app waits as long.
+    static let startsWithin: TimeInterval = 600
 
     static func fetch(now: Date = .now) throws -> [Chat] {
         guard let claude = executable() else { throw Failure.noClaude }
@@ -23,6 +29,7 @@ enum CloudChats {
         guard let id = row["id"] as? String, Chat.isCloudSession(id), let place = row["environment_kind"] as? String, place != "bridge" else { return nil }
         let words = ["status", "lifecycle_status", "worker_status"].compactMap { row[$0] as? String }
         if words.contains("archived") { return nil }
+        let starting = words.contains("pending")
         guard let changed = date(row["last_event_at"]) ?? date(row["updated_at"]) ?? date(row["created_at"]) else { return nil }
 
         var chat = Chat(id: id, title: Collector.oneLine(row["title"] as? String) ?? "", state: .free, since: changed, cloudSession: id)
@@ -30,7 +37,7 @@ enum CloudChats {
         if words.contains("requires_action") {
             chat.state = .waiting
             chat.need = .answer
-        } else if words.contains("running") {
+        } else if words.contains("running") || starting && now.timeIntervalSince(changed) < startsWithin {
             chat.state = .working
         } else if date(row["completed_at"]) ?? .distantPast >= changed {
             // The user has marked it as completed.
@@ -38,11 +45,15 @@ enum CloudChats {
             chat.state = .waiting
             chat.detail = Collector.oneLine(summary["needs_action"] as? String)
             chat.need = .answer
-        } else if row["unread"] as? Bool == true || now.timeIntervalSince(changed) < 3600 {
+        } else if outcome == "failed" || words.contains("failed") {
+            chat.state = .waiting
+            chat.detail = Collector.oneLine(summary["status_detail"] as? String)
+            chat.need = .failure
+        } else if !starting, row["unread"] as? Bool == true || now.timeIntervalSince(changed) < 3600 {
             chat.state = .done
             chat.detail = Collector.oneLine(summary["status_detail"] as? String)
         }
-        if chat.state == .done || chat.state == .free, now.timeIntervalSince(changed) > forgottenAfter { return nil }
+        if chat.state == .done || chat.state == .free || chat.need == .failure, now.timeIntervalSince(changed) > forgottenAfter { return nil }
         return chat
     }
 
@@ -140,6 +151,10 @@ enum CloudChats {
               let response = message["response"] as? [String: Any], response["request_id"] as? String == "list" else { return nil }
         guard response["subtype"] as? String == "success", let answer = response["response"] as? [String: Any] else { throw Failure.unsupported }
         if let rows = answer["sessions"] as? [[String: Any]] { return rows }
-        throw answer["reason"] as? String == "not_signed_in" ? Failure.signedOut : Failure.noAnswer
+        switch answer["reason"] as? String {
+        case "not_signed_in": throw Failure.signedOut
+        case "temporarily_unavailable": throw Failure.noAnswer
+        default: throw (answer["message"] as? String).flatMap { $0.isEmpty ? nil : Failure.refused($0) } ?? .noAnswer
+        }
     }
 }

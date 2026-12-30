@@ -62,6 +62,7 @@ struct SettingsView: View {
         case .signedOut: "Claude Code is not signed in. Run “claude auth login” in Terminal."
         case .unsupported: "This version of Claude Code cannot list cloud chats. Try updating it."
         case .noAnswer: "The cloud chats could not be read. The next try is in a minute."
+        case .refused(let why): "Claude Code did not give the list: \(why)"
         }
     }
 

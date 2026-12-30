@@ -42,7 +42,7 @@ Right-click the spark for settings and quitting. The panel works without the wid
 
 By default only the chats on this Mac are shown. To see those that run in the cloud too, turn on “Show cloud chats” in the settings. They are marked with a cloud, and a click opens them in the Claude app.
 
-Once a minute the app starts Claude Code for about a second and asks it for the list. Claude Code has to be signed in: if it is not, run `claude auth login` in Terminal. Archived chats are not shown. Finished and idle ones disappear after a day without events, while those that wait for you stay.
+Once a minute the app starts Claude Code for about a second and asks it for the list. Claude Code has to be signed in: if it is not, run `claude auth login` in Terminal. Archived chats are not shown. Finished, failed and idle ones disappear after a day without events, while those that wait for you stay.
 
 ## Install
 

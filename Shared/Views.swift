@@ -431,6 +431,7 @@ extension Chat {
 
     var line: String {
         switch state {
+        case .waiting where need == .failure: detail.map { String(localized: "Error: \($0)") } ?? String(localized: "Stopped with an error")
         case .waiting: String(localized: "Waiting: \(detail ?? needText)")
         case .working: (detail ?? String(localized: "Working")) + "…"
         case .done: detail ?? String(localized: "Reply is ready")
@@ -447,7 +448,7 @@ extension Chat {
         switch need {
         case .permission: String(localized: "needs permission")
         case .planReview: String(localized: "review the plan")
-        case .answer, nil: String(localized: "needs your answer")
+        case .answer, .failure, nil: String(localized: "needs your answer")
         }
     }
 }
