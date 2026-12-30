@@ -41,6 +41,12 @@ You can change the shortcut in the settings: click it and press a new one. `⌫`
 
 Right-click the spark for settings and quitting. The panel works without the widget: the app only has to be running.
 
+## Cloud chats
+
+By default only the chats on this Mac are shown. To see those that run in the cloud too, turn on “Show cloud chats” in the settings. They are marked with a cloud, and a click opens them in the Claude app.
+
+Once a minute the app starts Claude Code for about a second and asks it for the list. Claude Code has to be signed in: if it is not, run `claude auth login` in Terminal. Archived chats are not shown. Finished, failed and idle ones disappear after a day without events, while those that wait for you stay.
+
 ## Install
 
 You need macOS 15 or later and the [Claude app](https://claude.com/download) with Claude Code.
@@ -81,7 +87,7 @@ Every 3 seconds a background app reads files that Claude Code and the Claude app
 
 It writes a short summary to `~/Library/Application Support/ClaudeChats/snapshot.json`, and the widget shows it. The app draws the panel itself, so the panel gets the data directly.
 
-**Privacy.** The app sends nothing over the network and does not change Claude's files. Only your user account can read the summary. The widget is sandboxed and can see only the folder with the summary. A `claudechats://` link, wherever it comes from, can only open one of your chats in the Claude app.
+**Privacy.** The app itself sends nothing over the network and does not change Claude's files. If you turn on cloud chats, Claude Code asks claude.ai for their list once a minute, using your login. The app does not see the login. Only your user account can read the summary. The widget is sandboxed and can see only the folder with the summary. A `claudechats://` link, wherever it comes from, can only open one of your chats in the Claude app.
 
 **Motion.** In the panel it is smooth. macOS does not run continuous animations in widgets, but it redraws timers every second. The frames of the spark, the dot and the square are drawn as digits of small fonts (`Tools/make-fonts.py`), and a timer plays them at one frame a second. With Reduce Motion on, they stay still. A widget cannot react to the mouse hovering over it: a system process draws it, and the widget's code does not run there. The quick panel does highlight the row under the mouse.
 
@@ -91,7 +97,7 @@ It writes a short summary to `~/Library/Application Support/ClaudeChats/snapshot
 - **Shortcut.** The app refuses shortcuts that macOS itself uses, but macOS does not tell which ones other apps use. If something else opens together with the panel, choose another shortcut.
 - **Steps.** They show only when Claude keeps a task plan in the chat. Otherwise you see “Working…” and the time. The plans of the Claude app and `TodoWrite` are read, other task lists are not yet.
 - **File format.** These are Claude Code's internal files and their format is not documented. An update of Claude Code may break the widget. Checked with version 2.1.358.
-- **Cloud chats** are not shown, only chats on this Mac.
+- **Cloud chats.** The Claude Code command that lists them is not documented either. Their status lags by up to a minute and the steps of the plan are not visible. The latest 200 chats are read. Remote Control chats from other computers are not shown.
 - **macOS versions.** Developed on macOS 27.3; not checked on earlier ones.
 
 ## License

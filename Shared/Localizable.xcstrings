@@ -391,6 +391,23 @@
         }
       }
     },
+    "Asking Claude Code for the list…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asking Claude Code for the list…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запрашиваю список у Claude Code…"
+          }
+        }
+      }
+    },
     "Calendar bug" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -459,6 +476,57 @@
         }
       }
     },
+    "Claude Code did not give the list: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code did not give the list: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code не выдал список: %@"
+          }
+        }
+      }
+    },
+    "Claude Code is not signed in. Run “claude auth login” in Terminal." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code is not signed in. Run “claude auth login” in Terminal."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В Claude Code не выполнен вход. Выполните в Терминале «claude auth login»."
+          }
+        }
+      }
+    },
+    "Claude Code was not found on this Mac." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code was not found on this Mac."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code на этом Mac не найден."
+          }
+        }
+      }
+    },
     "Clicking the spark in the menu bar opens the panel too." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -493,6 +561,23 @@
         }
       }
     },
+    "Cloud chats in the list: %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cloud chats in the list: %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Облачных чатов в списке: %lld"
+          }
+        }
+      }
+    },
     "Done, PR is open" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -506,6 +591,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Готово, PR открыт"
+          }
+        }
+      }
+    },
+    "Error: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ошибка: %@"
           }
         }
       }
@@ -782,6 +884,23 @@
         }
       }
     },
+    "Show cloud chats" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show cloud chats"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать облачные чаты"
+          }
+        }
+      }
+    },
     "Sign in with an SMS code" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -867,6 +986,40 @@
         }
       }
     },
+    "Stopped with an error" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped with an error"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановился с ошибкой"
+          }
+        }
+      }
+    },
+    "The cloud chats could not be read. The next try is in a minute." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The cloud chats could not be read. The next try is in a minute."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось получить облачные чаты. Следующая попытка через минуту."
+          }
+        }
+      }
+    },
     "The widget did not get its data: %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -897,6 +1050,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Виджет получает данные: %@"
+          }
+        }
+      }
+    },
+    "This version of Claude Code cannot list cloud chats. Try updating it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version of Claude Code cannot list cloud chats. Try updating it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта версия Claude Code не умеет выдавать список облачных чатов. Попробуйте её обновить."
           }
         }
       }
@@ -965,6 +1135,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ждёт вас: %@"
+          }
+        }
+      }
+    },
+    "When on, Claude Code asks claude.ai for the list once a minute, using your login. This app does not see the login." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When on, Claude Code asks claude.ai for the list once a minute, using your login. This app does not see the login."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда включено, Claude Code раз в минуту запрашивает список у claude.ai под вашим входом. Само приложение данных входа не видит."
           }
         }
       }
@@ -1050,6 +1237,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "свободен"
+          }
+        }
+      }
+    },
+    "in the cloud" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in the cloud"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "в облаке"
           }
         }
       }

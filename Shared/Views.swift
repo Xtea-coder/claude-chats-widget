@@ -113,6 +113,17 @@ struct Checkmark: View {
     }
 }
 
+/// Marks a chat that runs in the cloud and not on this Mac.
+struct CloudMark: View {
+    let chat: Chat
+    let palette: Palette
+    var body: some View {
+        if chat.cloudSession != nil {
+            Image(systemName: "cloud").font(.system(size: 9)).foregroundStyle(palette.muted).accessibilityLabel(Text("in the cloud"))
+        }
+    }
+}
+
 private struct Dot: View {
     let chat: Chat
     let palette: Palette
@@ -293,6 +304,7 @@ private struct TreeView: View {
             HStack(spacing: 8) {
                 Dot(chat: chat, palette: palette)
                 Text(chat.name).fontWeight(.medium).foregroundStyle(palette.text)
+                CloudMark(chat: chat, palette: palette)
                 Spacer(minLength: 6)
                 Elapsed(chat: chat, now: now, palette: palette)
                 Arrow(chat: chat, palette: palette)
@@ -347,6 +359,7 @@ private struct MediumView: View {
                     }
                     HStack(spacing: 8) {
                         Text(focus.name).fontWeight(.medium).foregroundStyle(palette.text)
+                        CloudMark(chat: focus, palette: palette)
                         Spacer(minLength: 6)
                         if focus.state == .working, let step = focus.step, let total = focus.total {
                             Squares(step: step, total: total, since: focus.since, palette: palette)
@@ -374,6 +387,7 @@ private struct MediumView: View {
         HStack(spacing: 8) {
             Text(verbatim: ">").foregroundStyle(palette.color(chat.state))
             Text(chat.name).foregroundStyle(palette.text)
+            CloudMark(chat: chat, palette: palette)
             Spacer(minLength: 8)
             Text(chat.state.short).foregroundStyle(palette.color(chat.state)).fixedSize()
             Arrow(chat: chat, palette: palette)
@@ -417,6 +431,7 @@ extension Chat {
 
     var line: String {
         switch state {
+        case .waiting where need == .failure: detail.map { String(localized: "Error: \($0)") } ?? String(localized: "Stopped with an error")
         case .waiting: String(localized: "Waiting: \(detail ?? needText)")
         case .working: (detail ?? String(localized: "Working")) + "…"
         case .done: detail ?? String(localized: "Reply is ready")
@@ -433,7 +448,7 @@ extension Chat {
         switch need {
         case .permission: String(localized: "needs permission")
         case .planReview: String(localized: "review the plan")
-        case .answer, nil: String(localized: "needs your answer")
+        case .answer, .failure, nil: String(localized: "needs your answer")
         }
     }
 }

@@ -80,7 +80,7 @@ final class PanelController: NSObject, NSWindowDelegate {
     }
 
     private func open(_ chat: Chat) {
-        guard let session = chat.appSession else { return }
+        guard let session = chat.session else { return }
         hide(returningFocus: false)
         ChatOpener.open(session)
     }
@@ -104,6 +104,7 @@ final class PanelController: NSObject, NSWindowDelegate {
     }
 
     private func show() {
+        monitor.refreshCloud()
         let mouse = NSEvent.mouseLocation
         guard let screen = NSScreen.screens.first(where: { NSMouseInRect(mouse, $0.frame, false) }) ?? NSScreen.main else { return }
         let front = NSWorkspace.shared.frontmostApplication
@@ -140,7 +141,7 @@ final class PanelController: NSObject, NSWindowDelegate {
 
 enum ChatOpener {
     @MainActor static func open(_ session: String) {
-        guard Chat.isAppSession(session),
+        guard Chat.isAppSession(session) || Chat.isCloudSession(session),
               let url = URL(string: "claude://claude.ai/epitaxy/\(session)") else { return }
         NSWorkspace.shared.open(url)
     }
