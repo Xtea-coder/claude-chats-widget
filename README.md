@@ -95,7 +95,7 @@ It writes a short summary to `~/Library/Application Support/ClaudeChats/snapshot
 
 There is no widget on Windows, only the quick panel: the same list, colors and motion. It is a separate app in the [`windows`](windows) folder, written in C#.
 
-> **Not checked on a real Windows computer yet.** The code that reads the chats passes its tests on a Mac, but the window, the shortcut and opening a chat have not been tried at all.
+> **Checked only on GitHub's machines; nobody has tried it on an ordinary computer yet.** On Windows 11 (ARM) and Windows Server 2025 (x64) the app starts, sees sample chats, opens the panel by the shortcut and by the spark, and hands Windows the link to a chat. Not checked: the real Claude app, cloud chats, opening at login, Windows 10, several monitors and scaled screens.
 
 You need Windows 10 or 11 and the [Claude app](https://claude.com/download) with Claude Code. Download the zip for your processor from the [beta release](https://github.com/Xtea-coder/claude-chats-widget/releases/tag/v1.5.0-beta.1), unzip it anywhere and open `ClaudeChats.exe`. Most computers need `windows-x64`; `windows-arm64` is for those with a Snapdragon or another ARM processor. It is one file that needs nothing installed. It is not signed, so SmartScreen may warn you at the first launch.
 
