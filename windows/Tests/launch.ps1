@@ -23,6 +23,8 @@ public static class Desk
     [DllImport("user32", EntryPoint = "GetWindowLongPtrW")] static extern IntPtr GetWindowLongPtr(IntPtr window, int index);
     [DllImport("user32", CharSet = CharSet.Unicode)] static extern int GetWindowTextW(IntPtr window, StringBuilder text, int length);
     [DllImport("user32")] public static extern IntPtr GetForegroundWindow();
+    [StructLayout(LayoutKind.Sequential)] struct Point { public int X, Y; }
+    [DllImport("user32")] static extern IntPtr WindowFromPoint(Point point);
     [DllImport("user32")] static extern void keybd_event(byte key, byte code, uint flags, UIntPtr extra);
     [DllImport("user32")] static extern bool SetCursorPos(int x, int y);
     [DllImport("user32")] static extern void mouse_event(uint flags, int x, int y, uint data, UIntPtr extra);
@@ -43,6 +45,15 @@ public static class Desk
         foreach (var window in WindowsOf(process))
             if (IsWindowVisible(window) && Title(window) == "Claude Chats" && ((GetWindowLongPtr(window, -20).ToInt64() & 0x80) != 0) == panel) return window;
         return IntPtr.Zero;
+    }
+
+    /// Чьи окна сейчас впереди: то, что получает клавиши, и то, что видно в этой точке.
+    public static int[] InFront(int x, int y)
+    {
+        int keys, seen;
+        GetWindowThreadProcessId(GetForegroundWindow(), out keys);
+        GetWindowThreadProcessId(WindowFromPoint(new Point { X = x, Y = y }), out seen);
+        return new[] { keys, seen };
     }
 
     public static Rect? Icon(int process)
@@ -124,11 +135,32 @@ Set-ItemProperty 'HKCU:\Software\Classes\claude' 'URL Protocol' ''
 
 Write-Host "$([Environment]::OSVersion.VersionString), $([Runtime.InteropServices.RuntimeInformation]::OSArchitecture), screen $([Windows.Forms.SystemInformation]::VirtualScreen.Size), explorer: $(@(Get-Process explorer -ErrorAction Ignore).Count)"
 Shoot '0-before'
+# На ARM не закончен первый вход в Windows: поверх всего вопросы о конфиденциальности, за ними меню «Пуск».
+# Их программы закрываются без ответа. Известная беда этого образа: github.com/actions/runner-images/issues/14069
+$greeters = 'WWAHost', 'StartMenuExperienceHost', 'SearchHost', 'SystemPropertiesPerformance', 'OneDrive', 'OneDriveSetup'
+$middle = [Windows.Forms.SystemInformation]::VirtualScreen
+$calm = [Diagnostics.Stopwatch]::StartNew()
+$isFree = Wait {
+    $front = [Desk]::InFront($middle.Width / 2, $middle.Height / 2)
+    $inTheWay = @(Get-Process $greeters -ErrorAction Ignore | Where-Object { $_.Name -eq 'WWAHost' -or $_.Id -in $front })
+    foreach ($process in $inTheWay) {
+        Write-Host "     closing $($process.Name)"
+        Stop-Process $process -Force -ErrorAction Ignore
+        $calm.Restart()
+        Start-Sleep 1
+    }
+    $calm.Elapsed.TotalSeconds -gt 3
+} 40
+Check 'nothing covers the desktop' $isFree
+Shoot '0-desktop'
+
 $clock = [Diagnostics.Stopwatch]::StartNew()
 $app = Start-Process $Exe -PassThru
 $id = $app.Id
 $isOpen = { [Desk]::Shown($id, $true) -ne 0 }
 $isClosed = { [Desk]::Shown($id, $true) -eq 0 }
+# Чтобы одна неудача не переворачивала смысл следующих нажатий.
+function Close-Panel { if (-not (& $isClosed)) { [Desk]::Press(0x11, 0x12, 0x43); $null = Wait $isClosed } }
 try {
     Check 'the settings open at the first launch' (Wait { [Desk]::Shown($id, $false) -ne 0 } 30)
     Write-Host "     after $([int] $clock.ElapsedMilliseconds) ms"
@@ -149,23 +181,24 @@ try {
     [Desk]::Press(0x1B)
     Check 'Esc closes it' (Wait $isClosed)
     Check 'the keyboard goes back to the window before' (Wait { [Desk]::GetForegroundWindow() -eq $settings })
+    Close-Panel
 
     [Desk]::Press(0x11, 0x12, 0x43)
     $null = Wait $isOpen
     Start-Sleep 1
     [Desk]::Press(0x11, 0x12, 0x43)
     Check 'Ctrl+Alt+C again closes it' (Wait $isClosed)
+    Close-Panel
 
     $place = [Desk]::Icon($id)
     if ($place) {
         Write-Host "     the icon is at $($place.Left),$($place.Top) - $($place.Right),$($place.Bottom)"
         [Desk]::Click(($place.Left + $place.Right) / 2, ($place.Top + $place.Bottom) / 2)
     }
-    Check 'a click on the spark opens the panel' (Wait $isOpen)
+    Check 'a click on the spark opens the panel' ($place -and (Wait $isOpen))
     Start-Sleep 1
     Shoot '3-spark'
-    [Desk]::Press(0x1B)
-    $null = Wait $isClosed
+    Close-Panel
 
     [Desk]::Press(0x11, 0x12, 0x43)
     $null = Wait $isOpen
