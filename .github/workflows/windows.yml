@@ -1,0 +1,57 @@
+# Проверяет приложение для Windows на настоящей Windows, рисует картинки панели, собирает exe и запускает их.
+name: Windows
+on:
+  push:
+    paths: [windows/**, .github/workflows/windows.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with: {dotnet-version: 10.0.x}
+      - run: dotnet run --project windows/Tests
+  pictures:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with: {dotnet-version: 10.0.x}
+      - run: dotnet build windows/App -c Release
+      # Приложение без консоли, поэтому PowerShell сам его не дождался бы.
+      - run: exit (Start-Process windows/App/bin/Release/net10.0-windows/ClaudeChats.exe '--pictures','pictures' -Wait -PassThru).ExitCode
+      - uses: actions/upload-artifact@v7
+        with: {name: pictures, path: pictures/*.png, if-no-files-found: error}
+  app:
+    runs-on: windows-latest
+    strategy:
+      matrix: {processor: [x64, arm64]}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with: {dotnet-version: 10.0.x}
+      - run: dotnet publish windows/App -c Release -r win-${{ matrix.processor }} -o publish
+      - uses: actions/upload-artifact@v7
+        with: {name: 'ClaudeChats-windows-${{ matrix.processor }}', path: publish/ClaudeChats.exe, if-no-files-found: error}
+  # Готовый exe: сочетание клавиш, значок, открытие чата. Снимки экрана остаются в screens-*.
+  launch:
+    needs: app
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {processor: x64, computer: windows-latest}
+          - {processor: arm64, computer: windows-11-arm}
+    runs-on: ${{ matrix.computer }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: {name: 'ClaudeChats-windows-${{ matrix.processor }}', path: app}
+      - run: windows/Tests/launch.ps1 app/ClaudeChats.exe screens
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: {name: 'screens-${{ matrix.processor }}', path: screens/*.png, if-no-files-found: error}

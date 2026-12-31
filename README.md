@@ -6,7 +6,7 @@
 <p align="center"><img src="docs/demo-en.gif" width="830" alt="The quick panel slides out over the editor, a chat turns lilac and moves to the top, a click opens it"></p>
 <p align="center"><sub>An animation drawn after the app's code, not a screen recording. The chat window in it is simplified.</sub></p>
 
-Swipe left with two fingers from the right edge of the trackpad to see which chat is working and on which step, which one is done, and which one waits for your answer. You don't have to open the Claude app. The quick panel shows the same list: press `⌃⌥C`.
+Swipe left with two fingers from the right edge of the trackpad to see which chat is working and on which step, which one is done, and which one waits for your answer. You don't have to open the Claude app. The quick panel shows the same list: press `⌃⌥C`. The panel also exists [for Windows](#windows).
 
 ## What it looks like
 
@@ -90,6 +90,27 @@ It writes a short summary to `~/Library/Application Support/ClaudeChats/snapshot
 **Privacy.** The app itself sends nothing over the network and does not change Claude's files. If you turn on cloud chats, Claude Code asks claude.ai for their list once a minute, using your login. The app does not see the login. Only your user account can read the summary. The widget is sandboxed and can see only the folder with the summary. A `claudechats://` link, wherever it comes from, can only open one of your chats in the Claude app.
 
 **Motion.** In the panel it is smooth. macOS does not run continuous animations in widgets, but it redraws timers every second. The frames of the spark, the dot and the square are drawn as digits of small fonts (`Tools/make-fonts.py`), and a timer plays them at one frame a second. With Reduce Motion on, they stay still. A widget cannot react to the mouse hovering over it: a system process draws it, and the widget's code does not run there. The quick panel does highlight the row under the mouse.
+
+## Windows
+
+There is no widget on Windows, only the quick panel: the same list, colors and motion. It is a separate app in the [`windows`](windows) folder, written in C#.
+
+> **Checked only on GitHub's machines; nobody has tried it on an ordinary computer yet.** On Windows 11 (ARM) and Windows Server 2025 (x64) the app starts, sees sample chats, opens the panel by the shortcut and by the spark, and hands Windows the link to a chat. Not checked: the real Claude app, cloud chats, opening at login, Windows 10, several monitors and scaled screens.
+
+You need Windows 10 or 11 and the [Claude app](https://claude.com/download) with Claude Code. Download the zip for your processor from the [beta release](https://github.com/Xtea-coder/claude-chats-widget/releases/tag/v1.5.0-beta.1), unzip it anywhere and open `ClaudeChats.exe`. Most computers need `windows-x64`; `windows-arm64` is for those with a Snapdragon or another ARM processor. It is one file that needs nothing installed. It is not signed, so SmartScreen may warn you at the first launch.
+
+To build it yourself, take the [.NET 10 SDK](https://dotnet.microsoft.com/download), on Windows or on a Mac:
+
+```bash
+dotnet publish windows/App -c Release -r win-x64 -o build/windows
+```
+
+For an ARM processor use `win-arm64`. `windows/build.sh` builds and zips both on a Mac, and `dotnet run --project windows/Tests` runs the checks.
+
+- **Opening.** Press `Ctrl+Alt+C` or click the spark in the notification area. If you don't see the spark, click the `^` arrow there and drag it out. The shortcut can be changed in the settings: two or more of `Ctrl`, `Alt`, `Shift` and `Win` with any other key, or one of `F1`–`F24`. On keyboards where `AltGr` types letters, such as Polish, `Ctrl+Alt+C` takes `AltGr+C` away, so choose another.
+- **Files.** Chats are read from `.claude` in your user folder, titles from the Claude app's data. Where that is depends on the app's version: `%APPDATA%\Claude`, `%LOCALAPPDATA%\Claude-Data` or the folder of its MSIX package. All of them are searched.
+- **WSL.** Chats that run inside WSL are not shown.
+- **Uninstall.** Turn off “Open at login” in the settings and click “Quit”. Then delete `ClaudeChats.exe` and the folder `%LOCALAPPDATA%\ClaudeChats`.
 
 ## Limitations
 

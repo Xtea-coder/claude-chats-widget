@@ -3,3 +3,7 @@ xcuserdata/
 *.xcuserstate
 .DS_Store
 node_modules/
+
+# Windows
+bin/
+obj/
