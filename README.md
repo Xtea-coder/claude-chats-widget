@@ -51,7 +51,7 @@ Once a minute the app starts Claude Code for about a second and asks it for the 
 
 You need macOS 15 or later and the [Claude app](https://claude.com/download) with Claude Code.
 
-1. Download `ClaudeChats-…-macos-universal.zip` from the [latest release](https://github.com/Xtea-coder/claude-chats-widget/releases/latest) and unzip it.
+1. Download the zip for your processor from the [latest release](https://github.com/Xtea-coder/claude-chats-widget/releases/latest) and unzip it: `ClaudeChats-…-macos-arm64.zip` for Apple Silicon (M1 or later), `ClaudeChats-…-macos-intel.zip` for Intel.
 2. Move `ClaudeChats.app` to Applications.
 3. Open the app. The build is not notarized by Apple, so macOS blocks the first launch. Go to System Settings → Privacy & Security and allow ClaudeChats at the bottom. If you'd rather not, build the app from source.
 4. In the app's window turn on “Open at login”, so the widget keeps getting data after a restart.
@@ -97,7 +97,7 @@ There is no widget on Windows, only the quick panel: the same list, colors and m
 
 > **Checked only on GitHub's machines; nobody has tried it on an ordinary computer yet.** On Windows 11 (ARM) and Windows Server 2025 (x64) the app starts, sees sample chats, opens the panel by the shortcut and by the spark, and hands Windows the link to a chat. Not checked: the real Claude app, cloud chats, opening at login, Windows 10, several monitors and scaled screens.
 
-You need Windows 10 or 11 and the [Claude app](https://claude.com/download) with Claude Code. Download the zip for your processor from the [beta release](https://github.com/Xtea-coder/claude-chats-widget/releases/tag/v1.5.0-beta.1), unzip it anywhere and open `ClaudeChats.exe`. Most computers need `windows-x64`; `windows-arm64` is for those with a Snapdragon or another ARM processor. It is one file that needs nothing installed. It is not signed, so SmartScreen may warn you at the first launch.
+You need Windows 10 or 11 and the [Claude app](https://claude.com/download) with Claude Code. Download the zip for your processor from the [latest release](https://github.com/Xtea-coder/claude-chats-widget/releases/latest), unzip it anywhere and open `ClaudeChats.exe`. Most computers need `windows-x64`; `windows-arm64` is for those with a Snapdragon or another ARM processor. It is one file that needs nothing installed. It is not signed, so SmartScreen may warn you at the first launch.
 
 To build it yourself, take the [.NET 10 SDK](https://dotnet.microsoft.com/download), on Windows or on a Mac:
 

@@ -73,10 +73,11 @@ internal sealed class SettingsWindow : Window
         };
         TextElement.SetFontFamily((Border)Content, new FontFamily("Segoe UI"));
         TextElement.SetFontSize((Border)Content, 13);
-        Refresh();
 
+        // Before the first look at the chats: they are read on another thread, and what changed in between would be missed.
         monitor.Changed += RefreshLater;
         shortcut.Changed += Refresh;
+        Refresh();
         Closed += (_, _) =>
         {
             shortcut.CancelRecording();

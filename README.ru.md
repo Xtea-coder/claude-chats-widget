@@ -51,7 +51,7 @@
 
 Нужны macOS 15 или новее и [приложение Claude](https://claude.com/download) с Claude Code.
 
-1. Скачайте `ClaudeChats-…-macos-universal.zip` со страницы [последнего релиза](https://github.com/Xtea-coder/claude-chats-widget/releases/latest) и распакуйте.
+1. Скачайте архив под свой процессор со страницы [последнего релиза](https://github.com/Xtea-coder/claude-chats-widget/releases/latest) и распакуйте: `ClaudeChats-…-macos-arm64.zip` для Apple Silicon (M1 и новее), `ClaudeChats-…-macos-intel.zip` для Intel.
 2. Перенесите `ClaudeChats.app` в папку «Программы».
 3. Откройте приложение. Сборка не заверена Apple, поэтому первый запуск macOS заблокирует. Откройте «Системные настройки» → «Конфиденциальность и безопасность» и внизу разрешите запуск ClaudeChats. Если не хотите этого делать, соберите приложение из исходников.
 4. В окне приложения включите «Запускать при входе в систему», чтобы виджет получал данные и после перезагрузки.
@@ -97,7 +97,7 @@ open /Applications/ClaudeChats.app
 
 > **Проверено только на машинах GitHub, на обычном компьютере ещё никто не пробовал.** На Windows 11 (ARM) и Windows Server 2025 (x64) приложение запускается, видит чаты-примеры, открывает панель по сочетанию клавиш и по звёздочке и передаёт Windows ссылку на чат. С настоящим приложением Claude, с облачными чатами, на Windows 10, с несколькими мониторами и с увеличенным масштабом не проверено. Запуск при входе тоже.
 
-Нужны Windows 10 или 11 и [приложение Claude](https://claude.com/download) с Claude Code. Скачайте архив под свой процессор из [бета-версии](https://github.com/Xtea-coder/claude-chats-widget/releases/tag/v1.5.0-beta.1), распакуйте куда угодно и откройте `ClaudeChats.exe`. Большинству нужен `windows-x64`, а `windows-arm64` — для компьютеров на Snapdragon и других процессорах ARM. Это один файл, ничего устанавливать для него не нужно. Он не подписан, поэтому при первом запуске SmartScreen может показать предупреждение.
+Нужны Windows 10 или 11 и [приложение Claude](https://claude.com/download) с Claude Code. Скачайте архив под свой процессор со страницы [последнего релиза](https://github.com/Xtea-coder/claude-chats-widget/releases/latest), распакуйте куда угодно и откройте `ClaudeChats.exe`. Большинству нужен `windows-x64`, а `windows-arm64` — для компьютеров на Snapdragon и других процессорах ARM. Это один файл, ничего устанавливать для него не нужно. Он не подписан, поэтому при первом запуске SmartScreen может показать предупреждение.
 
 Чтобы собрать приложение самому, возьмите [.NET SDK 10](https://dotnet.microsoft.com/download), на Windows или на Mac:
 

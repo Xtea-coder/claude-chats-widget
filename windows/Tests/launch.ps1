@@ -4,7 +4,7 @@ param([Parameter(Mandatory)] [string] $Exe, [Parameter(Mandatory)] [string] $Pic
 $ErrorActionPreference = 'Stop'
 if (-not $env:GITHUB_ACTIONS) { throw 'This is only for GitHub Actions: it writes into .claude and takes over claude:// links.' }
 
-Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+Add-Type -AssemblyName System.Drawing, System.Windows.Forms, UIAutomationClient, UIAutomationTypes
 Add-Type -TypeDefinition @'
 using System;
 using System.Collections.Generic;
@@ -153,6 +153,22 @@ $isFree = Wait {
 } 40
 Check 'nothing covers the desktop' $isFree
 Shoot '0-desktop'
+
+function Test-Count([int] $process) {
+    $window = [Desk]::Shown($process, $false)
+    if ($window -eq 0) { return $false }
+    $text = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty, 'Open now: 4 chats')
+    try { $null -ne [Windows.Automation.AutomationElement]::FromHandle($window).FindFirst('Descendants', $text) } catch { $false } # Окно ещё строится.
+}
+# Чаты читаются, пока окно настроек строится. Раньше оно изредка пропускало их и оставалось с «0 chats», поэтому запусков несколько.
+$counted = 0
+foreach ($i in 1..5) {
+    $app = Start-Process $Exe -PassThru
+    if (Wait { Test-Count $app.Id } 15) { $counted++ }
+    Stop-Process -Id $app.Id
+    $app.WaitForExit()
+}
+Check "the settings count the chats at every launch: $counted of 5" ($counted -eq 5)
 
 $clock = [Diagnostics.Stopwatch]::StartNew()
 $app = Start-Process $Exe -PassThru
