@@ -1,4 +1,4 @@
-# Проверяет приложение для Windows на настоящей Windows, рисует картинки панели и собирает exe.
+# Проверяет приложение для Windows на настоящей Windows, рисует картинки панели, собирает exe и запускает их.
 name: Windows
 on:
   push:
@@ -36,3 +36,22 @@ jobs:
       - run: dotnet publish windows/App -c Release -r win-${{ matrix.processor }} -o publish
       - uses: actions/upload-artifact@v7
         with: {name: 'ClaudeChats-windows-${{ matrix.processor }}', path: publish/ClaudeChats.exe, if-no-files-found: error}
+  # Готовый exe: сочетание клавиш, значок, открытие чата. Снимки экрана остаются в screens-*.
+  launch:
+    needs: app
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {processor: x64, computer: windows-latest}
+          - {processor: arm64, computer: windows-11-arm}
+    runs-on: ${{ matrix.computer }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: {name: 'ClaudeChats-windows-${{ matrix.processor }}', path: app}
+      - run: windows/Tests/launch.ps1 app/ClaudeChats.exe screens
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: {name: 'screens-${{ matrix.processor }}', path: screens/*.png, if-no-files-found: error}
